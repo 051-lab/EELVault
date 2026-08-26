@@ -1,0 +1,10 @@
+// expected: FAIL (EEL303)
+desc: Scientific Notation in @sample
+
+@init
+gain = 0.5;
+
+@sample
+env = spl0 * 1e-6 + 0.999 * gain;
+spl0 = env;
+spl1 = env;

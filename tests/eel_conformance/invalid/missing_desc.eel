@@ -1,0 +1,11 @@
+// conformance/invalid/missing_desc.eel
+// expected: FAIL
+// expected_error: syntax
+// Reason: desc: is required by the Android LiveProg parser. First non-comment line must be desc:
+
+@init
+x = 1;
+
+@sample
+spl0 = x;
+spl1 = x;

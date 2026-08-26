@@ -1,0 +1,13 @@
+// conformance/invalid/scientific_notation_code.eel
+// expected: FAIL
+// expected_error: portability
+// Reason: scientific notation (1e-3) in executable code is not verified for the target engine. Prefer explicit decimal literals.
+
+desc: Scientific Notation Warning
+
+@init
+gain = 1e-3;
+
+@sample
+spl0 = spl0 * gain;
+spl1 = spl1 * gain;

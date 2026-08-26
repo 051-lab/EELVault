@@ -1,0 +1,11 @@
+// expected: FAIL (EEL105)
+desc: Duplicate @init Sections
+
+@init
+x = 0;
+
+@init
+y = 1;
+
+@sample
+spl0 = spl0;

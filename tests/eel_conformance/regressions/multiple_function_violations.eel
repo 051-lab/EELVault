@@ -1,0 +1,18 @@
+// expected: FAIL (EEL104, EEL108)
+desc: Function in Prelude, Another Inside
+
+function prelude_func(x) (
+  x * 2;
+);
+
+@init
+function inside_init(x) (
+  function illegal_inner(y) (
+    y + 1;
+  );
+  illegal_inner(x);
+);
+
+@sample
+spl0 = prelude_func(spl0);
+spl1 = inside_init(spl0);

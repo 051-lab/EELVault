@@ -1,0 +1,14 @@
+// expected: PASS
+desc: Desc After Airwindows-Style Comments (valid)
+
+// ====================================
+// ChannelX Console Saturation
+// Airwindows port v1.0.0
+// ====================================
+
+@init
+drive = 0;
+
+@sample
+spl0 *= 0.5;
+spl1 *= 0.5;

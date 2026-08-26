@@ -1,0 +1,15 @@
+// expected: PASS
+desc: Interleave All Sections
+
+@init
+x = 0;
+
+@slider
+x = slider1;
+
+@block
+blk = x;
+
+@sample
+spl0 = blk;
+spl1 = blk;

@@ -1,0 +1,74 @@
+--- a/app/src/main/cpp/libjamesdsp-wrapper/JamesDspWrapper.cpp
++++ b/app/src/main/cpp/libjamesdsp-wrapper/JamesDspWrapper.cpp
+@@ -9,6 +9,7 @@
+ #include <jni.h>
+ #include <mutex>
+ #include <new>
++#include <unordered_set>
+ 
+ #include "JamesDspWrapper.h"
+ #include "JArrayList.h"
+@@ -24,6 +25,20 @@ static std::mutex globalMemoryMutex;
+ static size_t globalMemoryUsers = 0;
+ static std::mutex stdoutHandlerMutex;
+ static JamesDspWrapper* stdoutHandlerOwner = nullptr;
++static std::mutex liveWrapperMutex;
++static std::unordered_set<JamesDspWrapper*> liveWrappers;
++
++static bool isLiveWrapper(const JamesDspWrapper* wrapper)
++{
++    std::lock_guard<std::mutex> lock(liveWrapperMutex);
++    return wrapper != nullptr && liveWrappers.find(const_cast<JamesDspWrapper*>(wrapper)) != liveWrappers.end();
++}
++
++static bool claimLiveWrapper(JamesDspWrapper* wrapper)
++{
++    std::lock_guard<std::mutex> lock(liveWrapperMutex);
++    return wrapper != nullptr && liveWrappers.erase(wrapper) != 0;
++}
+ 
+ static void retainGlobalMemory()
+ {
+@@ -69,7 +84,8 @@ inline JamesDspWrapper* castWrapper(jlong raw){
+      if(self == 0L) \
+         return retval; \
+      auto* wrapper = castWrapper(self); \
+-     RETURN_IF_NULL(wrapper, retval)
++     if(!isLiveWrapper(wrapper)) \
++        return retval;
+ 
+ #define DECLARE_DSP(retval) \
+     DECLARE_WRAPPER(retval) \
+@@ -201,6 +217,10 @@ Java_me_timschneeberger_rootlessjamesdsp_interop_JamesDspWrapper_alloc(JNIEnv *e
+     }
+ 
+     self->dsp = _dsp;
++    {
++        std::lock_guard<std::mutex> lock(liveWrapperMutex);
++        liveWrappers.insert(self);
++    }
+ 
+     LOGD("JamesDspWrapper::ctor: memory allocated at %lx", (long)self);
+     return (long)self;
+@@ -209,8 +229,19 @@ Java_me_timschneeberger_rootlessjamesdsp_interop_JamesDspWrapper_alloc(JNIEnv *e
+ extern "C" JNIEXPORT void JNICALL
+ Java_me_timschneeberger_rootlessjamesdsp_interop_JamesDspWrapper_free(JNIEnv *env, jobject obj, jlong self)
+ {
+-    DECLARE_DSP_V
+-
++    if(self == 0L)
++        return;
++    auto* wrapper = castWrapper(self);
++    if(!claimLiveWrapper(wrapper))
++        return;
++    auto* dsp = cast(wrapper->dsp);
++    if(dsp == nullptr)
++    {
++        if(wrapper->callbackInterface != nullptr)
++            env->DeleteGlobalRef(wrapper->callbackInterface);
++        delete wrapper;
++        return;
++    }
+     LOGD("JamesDspWrapper::dtor: freeing memory allocated at %lx", (long)self);
+ 
+     {

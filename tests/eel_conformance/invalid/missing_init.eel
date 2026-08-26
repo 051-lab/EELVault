@@ -1,0 +1,8 @@
+// expected: PASS
+// Note: @init is optional per profile (only @sample mandatory).
+// This effect has no state initialization but is syntactically valid.
+desc: No Init Section
+
+@sample
+spl0 = spl0 * 0.5;
+spl1 = spl1 * 0.5;

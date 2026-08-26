@@ -1,0 +1,10 @@
+// expected: FAIL (EEL402)
+desc: Log Without Guard
+
+@init
+x = 0;
+
+@sample
+y = log(spl0);
+spl0 = y;
+spl1 = y;

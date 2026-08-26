@@ -1,0 +1,8 @@
+// expected: FAIL (EEL106)
+desc: Wrong Section Order
+
+@sample
+spl0 = spl0;
+
+@init
+x = 0;

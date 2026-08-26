@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.backends._legacy:_Backend"
+
+[project]
+name = "rjdsp-eel"
+version = "0.5.0-beta"
+description = "051-lab RJDSP LiveProg EEL2 Validator — authoritative development toolchain for .eel audio-DSP scripts"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Topic :: Multimedia :: Sound/Audio",
+]
+
+[project.scripts]
+rjdsp-eel = "rjdsp_eel.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["rjdsp_eel*"]
+
+[tool.pytest.ini_options]
+markers = [
+    "device: mark a test as requiring a connected Android device",
+    "native: mark a test as requiring the native NSEEL validator harness",
+]

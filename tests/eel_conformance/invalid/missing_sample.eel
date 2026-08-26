@@ -1,0 +1,9 @@
+// conformance/invalid/missing_sample.eel
+// expected: FAIL
+// expected_error: lifecycle
+// Reason: @sample section is mandatory. LiveProg processes audio only through @sample.
+
+desc: Missing @sample Section
+
+@init
+gain = 1;

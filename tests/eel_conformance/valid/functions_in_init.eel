@@ -1,0 +1,15 @@
+// expected: PASS
+desc: Functions Defined Inside @init (Correct)
+
+@init
+function clamp(x, lo, hi) (
+  x < lo ? lo : (x > hi ? hi : x);
+);
+
+function process_signal(x) (
+  clamp(x, -0.98, 0.98);
+);
+
+@sample
+spl0 = process_signal(spl0);
+spl1 = process_signal(spl1);

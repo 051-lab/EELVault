@@ -1,0 +1,12 @@
+// expected: FAIL (EEL302)
+desc: C++ Decrement Operator
+
+@init
+count = 100;
+
+@sample
+count--;
+count > 0 ? (
+  spl0 *= 0.999;
+);
+spl1 = spl0;

@@ -1,0 +1,10 @@
+// expected: PASS
+desc: Suppressed Division
+
+@init
+// rjdsp-eel: ignore-divisor denom -- provably nonzero (K + floor), see doc.
+denom = 3 + floor(0.5);
+
+@sample
+spl0 = spl0 / denom;
+spl1 = spl1 / denom;

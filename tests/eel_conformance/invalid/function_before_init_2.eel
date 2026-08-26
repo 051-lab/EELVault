@@ -1,0 +1,13 @@
+// expected: FAIL (EEL104)
+desc: Function Before Lifecycle Marker
+
+function apply_gain(x, g) (
+  x * g;
+);
+
+@init
+gain = 1.0;
+
+@sample
+spl0 = apply_gain(spl0, gain);
+spl1 = apply_gain(spl1, gain);

@@ -1,0 +1,24 @@
+// conformance/regressions/function_before_init.eel
+// expected: FAIL
+// expected_error: function-visibility
+// expected_section: @sample
+// BUG: RJDSP-EEL-001 — helper function defined before first lifecycle marker
+// may not be visible from @sample under certain LiveProg compilation configs.
+// This fixture replicates the ChannelX helper-before-@init regression case.
+
+desc: Regression - Function Before @init
+
+function helper_before_init(x)
+(
+    x * 2;
+);
+
+@init
+function helper_in_init(x)
+(
+    x * 3;
+);
+
+@sample
+spl0 = helper_in_init(spl0);
+spl1 = helper_before_init(spl1);

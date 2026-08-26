@@ -1,0 +1,16 @@
+// conformance/invalid/c_braces.eel
+// expected: FAIL
+// expected_error: syntax
+// expected_section: @sample
+// Reason: C-style braces { } are not valid EEL blocks. Must use ( ) for statement groups.
+
+desc: C Braces Invalid
+
+@init
+drive = 1;
+
+@sample
+{
+    spl0 = spl0 * drive;
+    spl1 = spl1 * drive;
+}

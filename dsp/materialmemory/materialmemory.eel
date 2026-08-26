@@ -522,6 +522,8 @@ controlCount >= MATERIAL_EVERY ? (
   i = 0;
   loop(6,
     freqNow = sf[i] * exp(lratio[i] * m);
+    // rjdsp-eel: ignore EEL402 -- sf[] fixed at 150..5100 Hz (line 178);
+    // f1/f6/fmid/freqNow = sf[i]*exp(...) are all positive. Safe.
     ff = (log(freqNow) - log(fmid)) / (log(f6) - log(f1));
     dbNow = owdB[i] + MATERIAL_EMISSION_SPAN * 0.5 * ff;
     owc[i] = ow[i] * exp(dbNow * DB_TO_LIN);

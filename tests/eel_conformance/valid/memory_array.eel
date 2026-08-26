@@ -1,0 +1,17 @@
+// expected: PASS
+desc: Basic Memory Array Usage
+
+@init
+buf = 0;
+buf_size = 1024;
+buf_mask = buf_size - 1;
+wp = 0;
+
+memset(buf, 0, buf_size);
+
+@sample
+buf[wp] = spl0;
+out = buf[(wp - buf_size + 1 + buf_mask) & buf_mask] * 0.5;
+wp = (wp + 1) & buf_mask;
+spl0 = out;
+spl1 = out;

@@ -1,0 +1,10 @@
+// expected: PASS
+desc: Tab-Indented Code (valid)
+
+@init
+	x = 0;
+	y = 1;
+
+@sample
+	spl0 = spl0;
+	spl1 = spl1;

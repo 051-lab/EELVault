@@ -1,0 +1,15 @@
+// conformance/invalid/slider_after_init.eel
+// expected: FAIL
+// expected_error: parameter-placement
+// Reason: parameter declarations must appear before @init.
+
+desc: Slider After @init
+
+@init
+gain = 1;
+
+slider1:0<-24,24,0.1>Gain (dB)
+
+@sample
+spl0 = spl0 * gain;
+spl1 = spl1 * gain;

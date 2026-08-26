@@ -1,0 +1,35 @@
+--- a/app/src/main/cpp/libjamesdsp-wrapper/JamesDspWrapper.cpp
++++ b/app/src/main/cpp/libjamesdsp-wrapper/JamesDspWrapper.cpp
+@@ -363,6 +363,32 @@ Java_me_timschneeberger_rootlessjamesdsp_interop_JamesDspWrapper_setDirectSampli
+     JamesDSPSetSampleRate(dsp, sample_rate, force_refresh);
+ }
+ 
++// Test-only diagnostic: returns the engine's current sample-rate state as
++// {trueSampleRate, fs, enableASRC, directSampleRate}. It mirrors the invariant
++// guarded by the early-return in JamesDSPSetSampleRate and lets instrumented
++// regression tests observe rate/ASRC transitions without reaching into the
++// engine mutex or exposing production diagnostic APIs. The Kotlin declaration
++// lives only in the androidTest source set (JamesDspStateProbe), so this is
++// unreachable from production code paths.
++extern "C" JNIEXPORT jfloatArray JNICALL
++Java_me_timschneeberger_rootlessjamesdsp_interop_JamesDspStateProbe_getSamplingState(JNIEnv *env,
++                                                                                    jobject obj,
++                                                                                    jlong self)
++{
++    DECLARE_DSP(nullptr)
++    jfloatArray result = env->NewFloatArray(4);
++    if(result == nullptr)
++        return nullptr;
++    float state[4] = {
++        dsp->trueSampleRate,
++        dsp->fs,
++        static_cast<float>(dsp->enableASRC),
++        static_cast<float>(dsp->directSampleRate),
++    };
++    env->SetFloatArrayRegion(result, 0, 4, state);
++    return result;
++}
++
+ extern "C" JNIEXPORT jboolean JNICALL
+ Java_me_timschneeberger_rootlessjamesdsp_interop_JamesDspWrapper_setBlockSize(JNIEnv *env,
+                                                                               jobject obj,

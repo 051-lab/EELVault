@@ -1,0 +1,15 @@
+// conformance/invalid/unguarded_division.eel
+// expected: FAIL
+// expected_error: safety
+// Reason: division without zero guard in @sample is a safety risk.
+
+desc: Unguarded Division
+
+@init
+min_val = 0.0;
+
+@sample
+x = spl0 / min_val;
+spl0 = x;
+x = spl1 / min_val;
+spl1 = x;

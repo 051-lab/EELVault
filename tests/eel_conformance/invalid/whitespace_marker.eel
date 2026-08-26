@@ -1,0 +1,8 @@
+// expected: FAIL (EEL107)
+desc: Whitespace Before Section Marker
+
+  @init
+x = 0;
+
+ @sample
+spl0 = spl0;

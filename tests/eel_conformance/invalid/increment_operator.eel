@@ -1,0 +1,10 @@
+// expected: FAIL (EEL302)
+desc: Increment Operator in @sample
+
+@init
+x = 0;
+
+@sample
+x++;
+spl0 = x * spl0;
+spl1 = spl1;

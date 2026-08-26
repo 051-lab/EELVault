@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/051-lab/EELVault/spec/rjdsp-liveprog-profile.schema.json",
+  "title": "RJDSP LiveProg EEL2 Profile",
+  "description": "Schema for the machine-readable RJDSP LiveProg EEL2 profile specification.",
+  "type": "object",
+  "required": ["schema_version", "profile_version", "engine_provenance", "sections", "host_variables", "operators"],
+  "properties": {
+    "schema_version": {"type": "string"},
+    "profile_version": {"type": "string"},
+    "generated": {"type": "string", "format": "date"},
+    "evidence_status": {"type": "string"},
+    "source": {"type": "string"},
+    "engine_provenance": {"type": "object"},
+    "targets": {"type": "object"},
+    "sections": {"type": "object"},
+    "metadata": {"type": "object"},
+    "parameters": {"type": "object"},
+    "host_variables": {"type": "object"},
+    "operators": {"type": "object"},
+    "builtins": {"type": "object"},
+    "numeric_rules": {"type": "object"},
+    "memory": {"type": "object"},
+    "realtime_rules": {"type": "object"},
+    "known_restrictions": {"type": "object"},
+    "diagnostics": {"type": "object"}
+  }
+}

@@ -1,0 +1,12 @@
+// expected: FAIL (EEL302)
+desc: While Loop in @sample
+
+@init
+x = 0;
+
+@sample
+while (x < 10) (
+  x += 1;
+);
+spl0 = x;
+spl1 = spl1;

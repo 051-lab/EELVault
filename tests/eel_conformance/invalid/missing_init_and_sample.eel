@@ -1,0 +1,10 @@
+// expected: FAIL (EEL101)
+desc: Saturation Plugin
+
+// This file is missing @init and @sample — only has a @slider section.
+// RJDSP LiveProg cannot process audio with only parameter declarations.
+
+slider1: drive_db=0<-24,24,0.5>Drive (dB)
+
+@slider
+gain = 10 ^ (drive_db / 20);

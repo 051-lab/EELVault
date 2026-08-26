@@ -1,0 +1,10 @@
+// expected: FAIL (EEL303)
+desc: Scientific Notation in @init Code
+
+@init
+coeff = 1e-10;
+tau = 2e-5;
+
+@sample
+spl0 *= coeff;
+spl1 *= coeff;

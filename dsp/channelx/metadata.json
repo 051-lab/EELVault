@@ -1,0 +1,35 @@
+{
+  "name": "channelx",
+  "displayName": "ChannelX — Airwindows Console Saturation",
+  "version": "1.0.0",
+  "status": "experimental",
+  "type": "airwindows-console-saturation",
+  "target": [
+    "rootless-jamesdsp",
+    "jdsp4linux"
+  ],
+  "file": "channelx.eel",
+  "versions": {
+    "v1.0.0": "versions/v1.0.0-port.eel"
+  },
+  "parameters": {
+    "consoleType": 0,
+    "drive": 0,
+    "output": 1
+  },
+  "features": [
+    "five-console-models",
+    "retrobass-harmonic-modulation",
+    "spiral-saturation",
+    "golden-ratio-slew-clamp",
+    "derivative-bip-transient-control",
+    "32-bit-floating-point-dither",
+    "xorshift32-prng",
+    "zero-latency"
+  ],
+  "hasUserControls": true,
+  "latencySamples2x": 0,
+  "created": "2026-08-24",
+  "author": "Airwindows (Chris Johnson), EEL2 port for RootlessJamesDSP",
+  "license": "MIT"
+}

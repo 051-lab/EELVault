@@ -1,0 +1,286 @@
+{
+  "$schema": "./rjdsp-liveprog-profile.schema.json",
+  "schema_version": "1.0.0",
+  "profile_version": "0.5.0-beta",
+  "generated": "2026-08-24",
+  "evidence_status": "The native NSEEL validator harness is not yet built. All claims are marked with their evidence level: VERIFIED_SOURCE (confirmed in app source), VERIFIED_TEST (confirmed by on-device test), INFERRED (derived from corpus patterns), or POLICY (portable authoring rule, not native requirement).",
+  "source": "EELVault audit harnesses + docs/rjdsp-builds.md + apps on aa7f99bb + JamesDSP bundled scripts",
+
+  "engine_provenance": {
+    "base_repo": "https://github.com/051-lab/RootlessJamesDSP",
+    "base_branch": "hardening/post-pr1-verification",
+    "base_head": "01ca1fb",
+    "base_app_version": "1.6.14",
+    "base_version_code": 52,
+    "base_device_package": "me.timschneeberger.rootlessjamesdsp",
+    "base_debug_package": "me.timschneeberger.rootlessjamesdsp.rjdsp.debug",
+    "base_jamesdspmanager_sha": {
+      "_note": "JamesDSPManager is vendored/submoduled in the app source. Exact SHA must be extracted from the RootlessJamesDSP working tree at app/src/main/cpp/ or its .gitmodules. See docs/liveprog/ENGINE_PROVENANCE.md for the resolution procedure."
+    },
+    "viper_repo": "https://github.com/051-lab/RootlessJamesDSP-ViPER4Android-Edition",
+    "viper_branch": "fix/crashlytics-va-list",
+    "viper_head": "69006c3",
+    "viper_app_version": "2.5.1",
+    "viper_version_code": 88,
+    "viper_device_package": "me.timschneeberger.rootlessjamesdsp.v4a",
+    "engine_submodule": "JamesDSPManager",
+    "engine_notes": "Both variants share the same NSEEL/EEL_VM engine via the JamesDSPManager component. The exact NSEEL revision is determined by the submodule commit in each app build. The packaged LiveProg scripts in reference/jamesdsp-src/ and reference/live-prog-scripts/ represent the shipped corpus."
+  },
+
+  "targets": {
+    "rootless": {
+      "name": "RootlessJamesDSP",
+      "packages": ["me.timschneeberger.rootlessjamesdsp", "me.timschneeberger.rootlessjamesdsp.rjdsp.debug"],
+      "profile": "portable",
+      "notes": "Release 1.6.14 and base-debug share the same LiveProg engine."
+    },
+    "viper": {
+      "name": "RJDSP-ViPER4Android",
+      "packages": ["me.timschneeberger.rootlessjamesdsp.v4a"],
+      "profile": "portable",
+      "notes": "Release 2.5.1. Core LiveProg engine is same lineage; parameter parser and UI differ."
+    },
+    "portable": {
+      "name": "Portable Profile",
+      "description": "Strictest common denominator supported by both Rootless and ViPER targets.",
+      "notes": "If a script passes portable checks it works on both current app variants."
+    }
+  },
+
+  "sections": {
+    "lifecycle_markers": ["@init", "@slider", "@block", "@sample"],
+    "mandatory": ["@sample"],
+    "optional": ["@init", "@slider", "@block"],
+    "order": ["@init", "@slider", "@block", "@sample"],
+    "rules": {
+      "marker_line_grammar": "Marker must appear at column 1. Leading whitespace is NOT permitted for section markers. Trailing comments after marker are permitted only if separated by whitespace.",
+      "duplicate_behavior": "Undefined per current tests — assume duplicate markers cause compilation failure or unpredictable ordering.",
+      "unknown_section_behavior": "Untested — any unknown @section may be silently ignored or cause compilation failure.",
+      "shared_function_visibility": "Functions defined in @init ARE visible from @sample under the current LiveProg compilation model. Functions defined before the first lifecycle marker ARE NOT reliably visible from @sample in all compilation configurations — this is a known regression class (see ChannelX helper-before-@init bug).",
+      "compile_flags": "Each section is compiled separately with its own NSEEL compile flags. @init and @sample use distinct flag sets."
+    }
+  },
+
+  "metadata": {
+    "first_line": {
+      "grammar": "desc: Display Name",
+      "category": "RJDSP_HOST_REQUIRED",
+      "_evidence": "VERIFIED_SOURCE",
+      "_note": "desc: is required by the Android LiveProg parser (not by NSEEL itself). The parser reads it for UI display metadata. Absence causes the parser to fall back to the filename. The 051-lab portable profile REQUIRES desc: as the first non-comment line."
+    },
+    "tags": {
+      "grammar": "//tags: tag1 tag2 tag3",
+      "mandatory": false,
+      "position": "After desc:, before first section marker."
+    },
+    "author": {
+      "grammar": "//author: Author Name",
+      "mandatory": false
+    }
+  },
+
+  "parameters": {
+    "slider_syntax": {
+      "grammar": "sliderN:default<min,max,step>Label",
+      "alternative_grammar": "variableName:default<min,max,step>Label",
+      "option_list": "variableName:default<min,max,step{Option1,Option2,Option3}>Label",
+      "rules": {
+        "position": "Between desc: line and first @section marker.",
+        "max_count_portable": {
+          "value": null,
+          "_evidence": "INFERRED",
+          "_note": "No hard portable limit verified. The Rootless parser accepts at least 11 controls (SoloConsole uses 11). The shipped corpus rarely exceeds 6. Individual targets may have higher limits. This field is left as null until engine source or parser limit testing confirms a bound."
+        },
+        "naming": "Unique names, EEL-legal variable names (alphanumeric + underscore).",
+        "ranges": "min, max, default, step must all be finite. step > 0. Default must be within [min, max].",
+        "enum_validation": "For option lists, default must be a valid index within the option count.",
+        "numeric_syntax": "Decimal literals only for slider values (e.g., 0.001 not 1e-3). Scientific notation in slider metadata is app-dependent.",
+        "rewrite_behavior": "Both apps rewrite parameter values into the source file on UI change. Precision loss possible from float formatting."
+      }
+    },
+    "update_semantics": {
+      "rootless": "UI parameter change may trigger full script reload including @init re-execution. State may not survive.",
+      "viper": "UI parameter change behavior is fork-specific and may differ from Rootless.",
+      "portable_warning": "Do not rely on DSP state surviving a UI parameter change."
+    }
+  },
+
+  "host_variables": {
+    "srate": {
+      "type": "float",
+      "semantics": "JamesDSP internal processing sample rate, NOT the physical Android device sample rate. Goes through internal ASRC.",
+      "availability": "All sections",
+      "readonly": true
+    },
+    "samplesblock": {
+      "type": "int",
+      "semantics": "Number of audio samples per processing block at the internal rate.",
+      "availability": "All sections",
+      "readonly": true
+    },
+    "spl0": {
+      "type": "float",
+      "semantics": "Left channel sample. Reads the input, write the output. Must be written in @sample.",
+      "availability": "@sample only",
+      "readonly": false
+    },
+    "spl1": {
+      "type": "float",
+      "semantics": "Right channel sample. Same semantics as spl0.",
+      "availability": "@sample only",
+      "readonly": false
+    }
+  },
+
+  "operators": {
+    "arithmetic": ["+", "-", "*", "/", "%"],
+    "bitwise": ["&", "|", "~", "~="],
+    "shift": ["<<", ">>"],
+    "comparison_approx": ["==", "!="],
+    "comparison_exact": ["===", "!=="],
+    "comparison_relational": ["<", ">", "<=", ">="],
+    "logical": ["&&", "||", "!"],
+    "assignment": ["=", "+=", "-=", "*=", "/=", "~=", "|=", "&="],
+    "conditional": ["? :", "?:"],
+    "parentheses": ["(", ")"],
+    "statement_separator": ";",
+    "notes": {
+      "right_shift": "Arithmetic (sign-extending). Use masking to emulate logical shift.",
+      "xor_assign": "~= is XOR-assign, not bitwise-NOT assign.",
+      "no_increment": "++ and -- do not exist. Use x += 1.",
+      "no_braces": "C-style { } are NOT valid EEL statement blocks. Use ( ) instead.",
+      "ternary_without_false": "?: (binary conditional) returns the true value or 0."
+    }
+  },
+
+  "builtins": {
+    "verified": {
+      "abs": {"sig": "abs(x) -> float", "desc": "Absolute value"},
+      "min": {"sig": "min(a, b) -> float", "desc": "Minimum of two values"},
+      "max": {"sig": "max(a, b) -> float", "desc": "Maximum of two values"},
+      "exp": {"sig": "exp(x) -> float", "desc": "e^x"},
+      "log": {"sig": "log(x) -> float", "desc": "Natural logarithm"},
+      "sin": {"sig": "sin(x) -> float", "desc": "Sine (radians)"},
+      "cos": {"sig": "cos(x) -> float", "desc": "Cosine (radians)"},
+      "pow": {"sig": "pow(x, y) -> float", "desc": "x^y"},
+      "floor": {"sig": "floor(x) -> int", "desc": "Floor to integer"},
+      "ceil": {"sig": "ceil(x) -> int", "desc": "Ceiling to integer"},
+      "rand": {"sig": "rand(max) -> float", "desc": "Random [0, max)"},
+      "loop": {"sig": "loop(count, statement_tail)", "desc": "Repeat count times"},
+      "$pi": {"sig": "$pi -> float", "desc": "Pi constant (3.14159...)"},
+      "tanh": {"sig": "tanh(x) -> float", "desc": "Hyperbolic tangent"},
+      "sqrt": {"sig": "sqrt(x) -> float", "desc": "Square root"}
+    },
+    "unverified": {
+      "sqrt": "Likely available but not used in current corpus",
+      "tan": "Likely available but not used in current corpus",
+      "atan": "Likely available but not used",
+      "atan2": "Likely available but not used",
+      "fft": "Fourier transform — availability to be verified",
+      "ifft": "Inverse FFT — availability to be verified",
+      "convolve": "Convolution — likely a JamesDSP extension, to be verified",
+      "memcpy": "Memory copy — likely available",
+      "memset": "Memory set — likely available",
+      "while": "While loop — NOT used by current corpus; loop() preferred",
+      "sqrt_series": "JamesDSP extension — to be verified"
+    }
+  },
+
+  "numeric_rules": {
+    "precision": {
+      "_evidence": "INFERRED",
+      "_note": "NSEEL variable type and arithmetic precision must be determined from the exact EEL_VM source used by the target build. The 051-lab JamesDSPManager embeds NSEEL; check its EEL_VM/NSEEL source for the runtime numeric type. Until verified, the portable policy assumes double-precision arithmetic but scripts MUST NOT depend on this."
+    },
+    "integer_promotion": "Bitwise operators (& | ~ << >>) promote to integer. EEL integers are 32-bit signed. Values above 2^31-1 wrap negative.",
+    "scientific_notation": "NOT verified in executable code for target engine. DO NOT use 1e-3 in DSP code; prefer explicit decimal: 0.001.",
+    "hexadecimal": "0x and $x forms for integer literals; behavior confirmed by audit harnesses.",
+    "literal_range": "Decimal literals follow IEEE 754 double precision."
+  },
+
+  "memory": {
+    "model": "Flat array indexed from 0. Declaration by pointer assignment.",
+    "bounds": "No bounds checking. Out-of-bounds read returns 0 silently; out-of-bounds write is undefined.",
+    "allocation": "Convention: assign sequential index pointers in @init, zero buffers with loop().",
+    "max_size": "Engine-dependent. Portable scripts should stay under ~1M samples of usable memory."
+  },
+
+  "realtime_rules": {
+    "denormal_protection": "Required: add 1e-20 noise or equivalent to prevent denormal penalty.",
+    "nan_inf_guard": "Required: check and replace non-finite inputs before processing.",
+    "division_guard": "Required: check divisor before any division.",
+    "log_guard": "Required: ensure input > 0 before log().",
+    "sqrt_guard": "Required: ensure input >= 0 before sqrt().",
+    "no_per_sample_allocation": "Never allocate memory in @sample or @block.",
+    "no_per_sample_while": "Never use while() in @sample. Use loop() with fixed count.",
+    "stereo_isolation": "Left and right state must be separate unless deliberate crosstalk.",
+    "smoothing": "Use one-pole: smoothed += coeff * (target - smoothed) for parameter changes."
+  },
+
+  "known_restrictions": {
+    "RJDSP_EEL_001": {
+      "id": "RJDSP-EEL-001",
+      "class": "function-visibility",
+      "severity": "error",
+      "description": "Helper function defined before first lifecycle marker may not be visible from @sample under certain RJDSP LiveProg compilation configurations.",
+      "fix": "Place shared helper functions inside @init.",
+      "regression": "tests/eel_conformance/regressions/function_before_init.eel"
+    },
+    "RJDSP_EEL_002": {
+      "id": "RJDSP-EEL-002",
+      "class": "parameter-rewrite-precision",
+      "severity": "warning",
+      "description": "The app rewrites parameter values into the source file as formatted floats, which may lose precision. Avoid extremely small or high-precision defaults.",
+      "fix": "Use sane precision defaults (e.g., 0.001 not 0.0000000001)."
+    },
+    "RJDSP_EEL_003": {
+      "id": "RJDSP-EEL-003",
+      "class": "scientific-notation-portability",
+      "severity": "warning",
+      "description": "Scientific notation (1e-3) in executable EEL code is not verified for target engine. Prefer explicit decimal literals.",
+      "fix": "Write 0.001 instead of 1e-3 in DSP code."
+    },
+    "RJDSP_EEL_004": {
+      "id": "RJDSP-EEL-004",
+      "class": "state-survival-on-param-change",
+      "severity": "warning",
+      "description": "DSP state may not survive a UI parameter change due to full script reload. Do not rely on state persistence across slider edits.",
+      "fix": "Design scripts so @init reconstruction is sufficient."
+    },
+    "RJDSP_EEL_005": {
+      "id": "RJDSP-EEL-005",
+      "class": "uint32-emulation",
+      "severity": "info",
+      "description": "EEL integers are 32-bit signed. uint32_t values >= 2^31 require sign-wrap workaround. Bitwise operators on signed values need masking.",
+      "fix": "Use v &= 0xFFFFFFFF after left shift; reinterpret negative values with v + 4294967296."
+    }
+  },
+
+  "diagnostics": {
+    "error_codes": {
+      "EEL101": "desc: line missing or not first non-comment, non-blank line",
+      "EEL102": "missing mandatory section",
+      "EEL103": "Parameter declaration found after @init section marker",
+      "EEL104": "Function defined before first lifecycle marker (pre-@init regression)",
+      "EEL105": "Duplicate lifecycle section marker",
+      "EEL106": "Unknown lifecycle section marker",
+      "EEL107": "Lifecycle marker has leading whitespace — not recognized",
+      "EEL108": "Nested function definition inside another function",
+      "EEL109": "Section order violation",
+      "EEL201": "Slider default outside [min, max] range",
+      "EEL202": "Slider step is zero or negative",
+      "EEL203": "Enum index does not match option count",
+      "EEL204": "Parameter count may exceed engine capabilities (limit TBD via engine source audit)",
+      "EEL301": "C-style braces detected (use parentheses for EEL blocks)",
+      "EEL302": "Increment/decrement operator (++/--) — not available in EEL",
+      "EEL303": "Scientific notation in executable code — not verified",
+      "EEL304": "JS identity operator (===) — not valid EEL2",
+      "EEL305": "Type coercion (== vs !=) in realtime — potential ambiguity",
+      "EEL306": "Hex literal (0x...) in realtime section — pre-compute in @init",
+      "EEL401": "Division without zero guard in @sample",
+      "EEL402": "log() call without positive-value guard",
+      "EEL403": "Direct recursive function call detected — unsafe in realtime DSP",
+      "EEL501": "Shared left/right state detected without explicit crosstalk intent",
+      "EEL502": "Memory read before initialization"
+    }
+  }
+}

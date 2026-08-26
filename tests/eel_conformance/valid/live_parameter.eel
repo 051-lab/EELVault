@@ -1,0 +1,31 @@
+// conformance/valid/live_parameter.eel
+// expected: PASS
+// Provenance: SoloConsole v0.3.2 live parameter bridge pattern.
+// Tests: slider variables read in @sample, smoothing applied per-sample.
+
+desc: Live Parameter Bridge
+
+slider1: 0<-18,18,0.1>Input (dB)
+slider2: 6<0,24,0.1>Drive (dB)
+slider3: 100<0,100,1>Mix (%)
+
+@init
+inp_tgt = 0;
+drv_tgt = 6;
+mix_tgt = 100;
+inp_cur = inp_tgt;
+drv_cur = drv_tgt;
+mix_cur = mix_tgt;
+smooth = 0.001;
+
+@sample
+inp_tgt != slider1 ? inp_tgt = slider1;
+drv_tgt != slider2 ? drv_tgt = slider2;
+mix_tgt != slider3 ? mix_tgt = slider3;
+
+inp_cur += smooth * (inp_tgt - inp_cur);
+drv_cur += smooth * (drv_tgt - drv_cur);
+mix_cur += smooth * (mix_tgt - mix_cur);
+
+spl0 *= inp_cur * drv_cur * (mix_cur * 0.01);
+spl1 *= inp_cur * drv_cur * (mix_cur * 0.01);

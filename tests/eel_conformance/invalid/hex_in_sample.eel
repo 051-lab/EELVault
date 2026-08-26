@@ -1,0 +1,10 @@
+// expected: FAIL (EEL306)
+desc: Hex Literal in @sample
+
+@init
+mask = 0xFFFF;
+
+@sample
+x = spl0 * 0x1000;
+spl0 = x;
+spl1 = x;

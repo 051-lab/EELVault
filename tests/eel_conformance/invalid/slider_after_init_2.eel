@@ -1,0 +1,14 @@
+// expected: FAIL (EEL103)
+desc: Slider Declared After @init
+
+slider1: gain_hz=2<0,10,1>Gain (dB)
+
+@init
+x = 0;
+dc = 0;
+
+slider2: dry_wet=0.5<0,1,0.01>Mix
+
+@sample
+spl0 = slider1 * spl0 + (1 - slider1) * dry_wet;
+spl1 = spl0;

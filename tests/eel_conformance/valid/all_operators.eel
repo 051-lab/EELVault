@@ -1,0 +1,32 @@
+// expected: PASS
+desc: Standard EEL2 Operators
+
+@init
+x = 0;
+x += 1;
+x -= 2;
+x *= 3;
+x /= 4;
+x |= 0xFF;
+x &= 0x0F;
+x ^= 0x55;
+shifted = x << 2;
+shifted2 = x >> 1;
+eq = (x == 42);
+neq = (x != 42);
+lt = (x < 100);
+gt = (x > 0);
+lte = (x <= 50);
+gte = (x >= -10);
+flag = (x > 0) && (x < 100);
+flag2 = (x == 0) || (x == 99);
+bit_and = x & 3;
+bit_or = x | 4;
+is_neg = x < 0;
+inv = !is_neg;
+
+@sample
+result = x + spl0;
+condition = result > 0.5 ? 0.5 : result;
+spl0 = condition;
+spl1 = spl1;

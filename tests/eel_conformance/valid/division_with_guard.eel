@@ -1,0 +1,11 @@
+// expected: PASS
+desc: Division With Ternary Guard
+
+@init
+threshold = 0.0001;
+
+@sample
+divisor = max(abs(spl0), abs(spl1));
+safe = divisor > threshold ? (spl0 / divisor) : 0;
+spl0 = safe;
+spl1 = safe;

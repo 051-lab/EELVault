@@ -1,0 +1,15 @@
+// expected: PASS
+desc: Denormal Guard Pattern
+
+@init
+denormal_sign = 1;
+guard = 0.00000000000000000000000000000000000001;
+
+@sample
+denormal_sign = -denormal_sign;
+x = spl0 + guard * denormal_sign;
+y = spl1 + guard * denormal_sign;
+x = (x == x) && (abs(x) < 100) ? x : 0;
+y = (y == y) && (abs(y) < 100) ? y : 0;
+spl0 = x;
+spl1 = y;

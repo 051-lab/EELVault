@@ -1,0 +1,14 @@
+// expected: FAIL (EEL108)
+desc: Deeply Nested Functions
+
+@init
+function level1(a) (
+  function level2(b) (
+    b * b;
+  );
+  level2(a) + a;
+);
+
+@sample
+spl0 = level1(spl0);
+spl1 = spl1;

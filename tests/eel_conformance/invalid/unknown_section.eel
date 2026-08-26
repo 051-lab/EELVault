@@ -1,0 +1,11 @@
+// expected: FAIL (EEL106)
+desc: Unknown Section Marker
+
+@setup
+x = 0;
+
+@init
+y = 1;
+
+@sample
+spl0 = spl0;

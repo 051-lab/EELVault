@@ -12,6 +12,8 @@ Each script in this collection is designed, tested, and documented as a complete
 | 2 | [SoloConsole](dsp/soloconsole/) | Oversampled Console Drive | Experimental |
 | 3 | [STILLROOM](dsp/stillroom/) | Spatial Ambience Depth | Experimental |
 | 4 | [DRAGON](dsp/dragon/) | Reference Cassette Deck Emulator | Experimental |
+| 5 | [MaterialMemory](dsp/materialmemory/) | Virtual Material Resonator | Experimental |
+| 6 | [ChannelX](dsp/channelx/) | Airwindows Console Saturation | Experimental |
 
 ## How to Use
 
@@ -25,13 +27,18 @@ Each script in this collection is designed, tested, and documented as a complete
 
 ```
 EELVault/
-├── docs/          # Guides and references
+├── docs/          # Guides, references, and the LiveProg specification suite
 ├── dsp/           # One folder per DSP script
-│   ├── anima/     # ANIMA (vintage harmonic engine)
-│   ├── soloconsole/  # SoloConsole (oversampled console drive)
-│   ├── stillroom/    # STILLROOM (spatial ambience depth)
-│   └── dragon/       # DRAGON (reference cassette deck emulator)
+│   ├── anima/           # ANIMA (vintage harmonic engine)
+│   ├── channelx/        # ChannelX (Airwindows console saturation)
+│   ├── dragon/          # DRAGON (reference cassette deck emulator)
+│   ├── materialmemory/  # MaterialMemory (virtual material resonator)
+│   ├── soloconsole/     # SoloConsole (oversampled console drive)
+│   └── stillroom/       # STILLROOM (spatial ambience depth)
+├── spec/          # Machine-readable EEL2 LiveProg profile
 ├── templates/     # Templates for adding new DSP entries
+├── tests/         # Conformance test fixtures
+├── tools/         # Validation CLI, analysis workbench, audit harnesses
 └── assets/        # Logos, images, branding
 ```
 

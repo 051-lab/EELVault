@@ -1,0 +1,12 @@
+// expected: FAIL (EEL105)
+desc: Duplicate @sample Sections
+
+@init
+x = 0;
+
+@sample
+x += 0.001;
+
+@sample
+spl0 = spl0 * x;
+spl1 = spl1;

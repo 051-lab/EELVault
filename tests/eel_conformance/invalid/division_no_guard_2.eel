@@ -1,0 +1,10 @@
+// expected: FAIL (EEL401)
+desc: Division Without Guard
+
+@init
+divisor = 0.0;
+
+@sample
+x = spl0 / divisor;
+spl0 = x;
+spl1 = x;

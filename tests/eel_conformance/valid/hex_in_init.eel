@@ -1,0 +1,11 @@
+// expected: PASS
+desc: Hex in @init is Fine
+
+@init
+mask = 0xFFFFFFFF;
+seed = 0x12345678;
+bit = 0x80;
+
+@sample
+spl0 = spl0;
+spl1 = spl1;

@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/051-lab/EELVault/spec/eelvault-effect.schema.json",
+  "title": "EELVault Effect Manifest",
+  "description": "Per-effect metadata manifest for EELVault DSP scripts.",
+  "type": "object",
+  "required": ["name", "version", "license", "file"],
+  "properties": {
+    "name": {"type": "string", "description": "Unique lowercase effect identifier"},
+    "version": {"type": "string", "description": "Semantic version"},
+    "displayName": {"type": "string", "description": "Human-readable name"},
+    "author": {"type": "string"},
+    "license": {"type": "string", "description": "SPDX license identifier"},
+    "description": {"type": "string"},
+    "tags": {"type": "array", "items": {"type": "string"}},
+    "file": {"type": "string", "description": "Primary .eel filename"},
+    "target_profile": {"type": "string", "enum": ["portable", "rootless", "viper"]},
+    "minimum_engine_revision": {"type": "string"},
+    "controls": {"type": "array", "items": {"$ref": "#/$defs/control"}},
+    "latency": {"type": "integer", "description": "Samples of latency at 2x"},
+    "cpu_class": {"type": "string", "enum": ["lightweight", "moderate", "heavy"]},
+    "sample_rates_tested": {"type": "array", "items": {"type": "integer"}},
+    "source": {"type": "string", "description": "Upstream project URL"},
+    "upstream_version": {"type": "string"},
+    "verification_status": {"type": "string", "enum": ["unverified", "lint-passed", "check-passed", "runtime-passed", "device-verified"]},
+    "validator_version": {"type": "string"},
+    "checksum": {"type": "string", "description": "SHA-256 of primary .eel file"}
+  },
+  "$defs": {
+    "control": {
+      "type": "object",
+      "required": ["name", "default", "min", "max"],
+      "properties": {
+        "name": {"type": "string"},
+        "default": {"type": "number"},
+        "min": {"type": "number"},
+        "max": {"type": "number"},
+        "step": {"type": "number"},
+        "label": {"type": "string"},
+        "options": {"type": "array", "items": {"type": "string"}}
+      }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+// expected: PASS
+desc: Threshold Guarded Division
+
+@init
+gEnv = 0.5;
+
+@sample
+gEnv < 0.000001 ? (
+  spl0 = spl0;
+) : (
+  spl0 = spl0 / gEnv;
+);
+spl1 = spl0;

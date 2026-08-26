@@ -1,0 +1,8 @@
+// expected: PASS
+desc: Marker With Trailing Comment (valid)
+
+@init // initialize state
+x = 0;
+
+@sample
+spl0 = spl0;

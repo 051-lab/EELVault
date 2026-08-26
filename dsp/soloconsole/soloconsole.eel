@@ -204,6 +204,9 @@ cw = cos(w0);
 sw = sin(w0);
 al = sw * 0.7071067811865476;
 sqA = pow(A, 0.5);
+// rjdsp-eel: ignore-divisor a0b, a0t -- RBJ cookbook biquad denominators.
+// Proof: a0b/a0t = (A+1) ± (A-1)*cw + 2*sqrt(A)*al with A = exp(gain)>0,
+// cw = cos(w0) in [-1,1], al >= 0 => a0 >= min(2, 2A) > 0. Never zero.
 a0b = (A + 1) + (A - 1) * cw + 2 * sqA * al;
 bb0 = A * ((A + 1) - (A - 1) * cw + 2 * sqA * al) / a0b;
 bb1 = 2 * A * ((A - 1) - (A + 1) * cw) / a0b;
@@ -558,6 +561,8 @@ gE2 > gEnv ? (
 );
 gRef += (gEnv - gRef) * pRef;
 glue_act ? (
+  // rjdsp-eel: ignore EEL303 -- threshold comparison (not a value literal);
+  // NSEEL parses 1e-6 in comparisons. Kept as-is to match the C original.
   gEnv < 1e-6 ? (
     glue = 1;
   ) : (

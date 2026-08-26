@@ -1,0 +1,4 @@
+// expected: FAIL (EEL101)
+desc: No Lifecycle Sections at All
+
+slider1: volume=0.5<0,1,0.01>Volume

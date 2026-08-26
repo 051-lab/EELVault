@@ -1,0 +1,11 @@
+// expected: FAIL (EEL304)
+desc: Triple Equals Operator
+
+@init
+a = 1;
+
+@sample
+x = spl0;
+x === 0 ? (
+  spl0 = 1;
+);

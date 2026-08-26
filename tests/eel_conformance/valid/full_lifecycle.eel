@@ -1,0 +1,16 @@
+// expected: PASS
+desc: Sections In Standard Order
+
+@init
+gain = 1.0;
+dc_offset = 0.0;
+
+@slider
+gain = slider1;
+
+@block
+// per-block processing placeholder
+
+@sample
+spl0 *= gain;
+spl1 *= gain;

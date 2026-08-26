@@ -1,0 +1,14 @@
+// expected: FAIL (EEL108)
+desc: Nested Function Definition
+
+@init
+function outer(a) (
+  function inner(b) (
+    b * 2;
+  );
+  inner(a) + 1;
+);
+
+@sample
+spl0 = outer(spl0);
+spl1 = spl1;

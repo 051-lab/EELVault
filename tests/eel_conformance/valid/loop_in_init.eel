@@ -1,0 +1,12 @@
+// expected: PASS
+desc: Loop in @init (valid — not realtime)
+
+@init
+sum = 0;
+loop(100,
+  sum += 1;
+);
+
+@sample
+spl0 = sum;
+spl1 = sum;

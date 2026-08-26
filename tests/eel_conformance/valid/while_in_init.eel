@@ -1,0 +1,14 @@
+// expected: PASS
+desc: While in @init (valid - not realtime)
+
+@init
+x = 0;
+count = 0;
+while (count < 50) (
+  x += count;
+  count += 1;
+);
+
+@sample
+spl0 = x;
+spl1 = x;

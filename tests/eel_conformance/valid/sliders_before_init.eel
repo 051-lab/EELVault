@@ -1,0 +1,13 @@
+// expected: PASS
+desc: Sliders Before @init (Correct)
+
+slider1: gain_db=0<-24,24,0.5>Gain (dB)
+slider2: mix_pct=100<0,100,1>Mix (%)
+
+@init
+gain_lin = 10 ^ (slider1 / 20);
+mix = slider2 / 100;
+
+@sample
+spl0 *= gain_lin;
+spl1 *= gain_lin;

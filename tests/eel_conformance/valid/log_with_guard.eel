@@ -1,0 +1,11 @@
+// expected: PASS
+desc: Log With Proper Guard
+
+@init
+min_val = 0.00000000000000000000000000000000000001;
+
+@sample
+x = abs(spl0);
+x = x > min_val ? log(x) : -100;
+spl0 = x;
+spl1 = x;

@@ -1,0 +1,11 @@
+// expected: FAIL (EEL403)
+desc: Recursive Function
+
+@init
+function factorial(n) (
+  n <= 1 ? 1 : n * factorial(n - 1);
+);
+
+@sample
+spl0 = spl0 * factorial(5);
+spl1 = spl1;

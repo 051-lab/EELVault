@@ -1,0 +1,12 @@
+--- a/app/src/main/java/me/timschneeberger/rootlessjamesdsp/interop/JamesDspLocalEngine.kt
++++ b/app/src/main/java/me/timschneeberger/rootlessjamesdsp/interop/JamesDspLocalEngine.kt
+@@ -228,6 +224,9 @@ class JamesDspLocalEngine(context: Context, callbacks: JamesDspWrapper.JamesDspC
+         return JamesDspWrapper.setConvolver(handle, enable, impulseResponse, irChannels, irFrames)
+     }
+ 
++    override fun setEqPhaseMode(linearPhase: Boolean): Boolean =
++        JamesDspWrapper.setEqPhaseMode(handle, linearPhase)
++
+     override fun setGraphicEqInternal(enable: Boolean, bands: String): Boolean {
+         return JamesDspWrapper.setGraphicEq(handle, enable, bands)
+     }

@@ -1,0 +1,13 @@
+// conformance/valid/minimal.eel
+// expected: PASS
+// Provenance: tested against aa7f99bb RootlessJamesDSP 1.6.14
+// Simplest valid LiveProg script.
+
+desc: Minimal Valid
+
+@init
+gain = 1;
+
+@sample
+spl0 = spl0 * gain;
+spl1 = spl1 * gain;

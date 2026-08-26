@@ -36,6 +36,17 @@ reference/
 # Python cache
 __pycache__/
 *.pyc
+.pytest_cache/
+
+# Audio captures / generated analysis artifacts (never commit)
+*.pcm
+*.wav
+*.png
+*.html
+demo/
+
+# Compiled Android tool binaries
+tools/audiogate/audiogate
 
 # Reference archives
 *.tar.gz
