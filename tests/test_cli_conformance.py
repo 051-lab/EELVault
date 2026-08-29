@@ -35,5 +35,5 @@ def test_untagged_fixture_does_not_call_lint_file(tmp_path: Path, monkeypatch) -
     def fail_if_called(_path):
         raise AssertionError("lint_file must not run for untagged fixtures")
 
-    monkeypatch.setattr("rjdsp_eel.cli.lint_file", fail_if_called, raising=False)
+    monkeypatch.setattr("rjdsp_eel.linter.lint_file", fail_if_called)
     assert cmd_test([str(tmp_path)]) == 0

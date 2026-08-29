@@ -25,6 +25,14 @@ CANONICAL_SCRIPTS = [
 def test_linux_native_build_contract_matches_msvc_sources() -> None:
     script = ROOT / "native" / "build_gcc.sh"
     assert script.is_file()
+    index_entry = subprocess.run(
+        ["git", "ls-files", "--stage", "--", "native/build_gcc.sh"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.strip()
+    assert index_entry.startswith("100755 ")
     source = script.read_text(encoding="utf-8")
     assert "JAMESDSP_REFERENCE_IMPL" in source
     assert "-lm" in source and "-lpthread" in source
