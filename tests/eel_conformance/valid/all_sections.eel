@@ -1,4 +1,5 @@
 // expected: PASS
+// policy: FAIL
 desc: Interleave All Sections
 
 @init

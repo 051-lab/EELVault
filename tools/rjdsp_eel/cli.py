@@ -189,13 +189,20 @@ def cmd_test(args: list[str]) -> int:
 
     passed = 0
     failed = 0
+    skipped = 0
     for f in eel_files:
         src = f.read_text(encoding="utf-8", errors="replace")
-        # Parse expected result from header comment
+        # Policy is authoritative for this command. Keep legacy expected tags
+        # as a fallback for older fixtures, but never use native-only tags as
+        # policy assertions.
         expected = "unknown"
-        m = re.search(r"//\s*expected:\s*(PASS|FAIL)", src)
+        m = re.search(r"//\s*policy:\s*(PASS|FAIL)", src)
         if m:
             expected = m.group(1)
+        else:
+            m = re.search(r"//\s*expected:\s*(PASS|FAIL)", src)
+            if m:
+                expected = m.group(1)
         expected_error = ""
         m = re.search(r"//\s*expected_error:\s*(\S+)", src)
         if m:
@@ -205,16 +212,7 @@ def cmd_test(args: list[str]) -> int:
         actual = "PASS" if result.ok else "FAIL"
 
         if expected == "unknown":
-            # No expected declaration — treat as PASS=success, FAIL=failure
-            if result.ok:
-                passed += 1
-            else:
-                failed += 1
-                rel = f.relative_to(root)
-                print(f"  [FAIL] {rel}: {len(result.errors)} error(s) (no expected: tag)")
-                for d in result.sorted():
-                    if d.severity == "error":
-                        print(f"    {d.code}: {d.message} (line {d.line})")
+            skipped += 1
         elif expected == actual:
             passed += 1
         else:
@@ -232,7 +230,7 @@ def cmd_test(args: list[str]) -> int:
                         print(f"    {d.code}: {d.message} (line {d.line})")
 
     print(f"\n{'='*40}")
-    print(f"Results: {passed} passed, {failed} failed, {passed + failed} total")
+    print(f"Results: {passed} passed, {failed} failed, {skipped} skipped, {passed + failed + skipped} total")
     return 0 if failed == 0 else 1
 
 

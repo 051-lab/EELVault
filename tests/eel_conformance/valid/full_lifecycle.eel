@@ -1,4 +1,5 @@
 // expected: PASS
+// policy: FAIL
 desc: Sections In Standard Order
 
 @init

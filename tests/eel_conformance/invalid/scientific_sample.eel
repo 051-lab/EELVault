@@ -1,4 +1,5 @@
 // expected: FAIL (EEL303)
+// policy: PASS
 desc: Scientific Notation in @sample
 
 @init

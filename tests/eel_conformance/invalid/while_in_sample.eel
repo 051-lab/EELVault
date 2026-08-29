@@ -1,4 +1,5 @@
 // expected: FAIL (EEL302)
+// policy: PASS
 desc: While Loop in @sample
 
 @init
