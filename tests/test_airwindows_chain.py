@@ -22,6 +22,28 @@ CANONICAL_SCRIPTS = [
 ]
 
 
+def test_linux_native_build_contract_matches_msvc_sources() -> None:
+    script = ROOT / "native" / "build_gcc.sh"
+    assert script.is_file()
+    source = script.read_text(encoding="utf-8")
+    assert "JAMESDSP_REFERENCE_IMPL" in source
+    assert "-lm" in source and "-lpthread" in source
+
+    msvc = (ROOT / "native" / "build_msvc.bat").read_text(encoding="utf-8")
+    msvc_matches = [
+        path.replace("%EEL%\\", "").replace("%SRC%\\", "").replace("\\", "/")
+        for path in re.findall(r'"%(?:EEL|SRC)%\\([^"\\]+(?:\\[^"\\]+)*)"', msvc)
+    ]
+    assert len(msvc_matches) == len(set(msvc_matches))
+    msvc_paths = set(msvc_matches)
+    gcc_matches = [
+        path.replace("$EEL/", "").replace("$SRC/", "")
+        for path in re.findall(r'"(?:\$EEL|\$SRC)/([^"$]+)"', source)
+    ]
+    assert len(gcc_matches) == len(set(gcc_matches))
+    assert msvc_paths == set(gcc_matches)
+
+
 def test_builder_patches_only_defaults_and_packages_verified_files() -> None:
     """Catch missing init patches or accidental edits to DSP statements."""
     with tempfile.TemporaryDirectory() as td:

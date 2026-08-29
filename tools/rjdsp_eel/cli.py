@@ -208,12 +208,14 @@ def cmd_test(args: list[str]) -> int:
         if m:
             expected_error = m.group(1)
 
+        if expected == "unknown":
+            skipped += 1
+            continue
+
         result = lint_file(f)
         actual = "PASS" if result.ok else "FAIL"
 
-        if expected == "unknown":
-            skipped += 1
-        elif expected == actual:
+        if expected == actual:
             passed += 1
         else:
             # Mismatch: expected PASS but got FAIL, or expected FAIL but got PASS

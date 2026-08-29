@@ -51,7 +51,6 @@ cl /nologo /O2 /W3 /EHsc ^
   "%EEL%\numericSys\MersenneTwister.c" ^
   "%EEL%\numericSys\quadprog.c" ^
   "%EEL%\numericSys\HPFloat\atox.c" ^
-  "%EEL%\numericSys\HPFloat\constant.c" ^
   "%EEL%\numericSys\HPFloat\cxaop.c" ^
   "%EEL%\numericSys\HPFloat\cxbasic.c" ^
   "%EEL%\numericSys\HPFloat\cxconstant.c" ^

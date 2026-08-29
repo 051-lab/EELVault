@@ -43,6 +43,26 @@ scale = abs(2 - ((spl0 + nonLin) / nonLin));   // no EEL401
 
 Covered by fixtures `tests/eel_conformance/valid/threshold_guarded_division.eel` and `tests/eel_conformance/valid/suppressed_division.eel`.
 
+## Native NSEEL validator
+
+The authoritative compiler gate uses the pinned NSEEL sources. Build it with
+MSVC on Windows or GCC on Linux/WSL:
+
+```bat
+native\build_msvc.bat
+set RJDSP_EEL_NATIVE_BIN=%CD%\native\build\eel_check.exe
+python -m rjdsp_eel.cli test-native tests\eel_conformance\native_proof
+```
+
+```bash
+bash native/build_gcc.sh
+RJDSP_EEL_NATIVE_BIN="$PWD/native/build/eel_check" \
+  python -m rjdsp_eel.cli test-native tests/eel_conformance/native_proof
+```
+
+The Linux build uses quote-only vendored include paths so the system
+`<dirent.h>` is not shadowed by the Windows compatibility header.
+
 ## Conformance Suite
 
 ```bash
