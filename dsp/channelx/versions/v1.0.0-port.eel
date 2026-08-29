@@ -8,8 +8,8 @@
 // - Preserves ChannelX processing topology, constants, state update order, and controls.
 // - EEL2 has no fma() or C++ long double type, so those expressions are evaluated
 //   with the host EEL numeric type. This is the closest algorithmic port possible.
-// - Airwindows' 32-bit float output dither/denormal behavior is retained using an
-//   EEL-compatible xorshift32 implementation and equivalent exponent scaling.
+// - Airwindows denormal protection and RNG state progression are retained. The
+//   redundant per-effect float dither is omitted on Android's float audio path.
 
 desc: Airwindows ChannelX (RJDSP 1:1 Port)
 //tags: airwindows channel console saturation tone-color zero-latency
@@ -38,25 +38,18 @@ function aw_sin_series(v) local(x2 temp y)
     y;
 );
 
-// EEL's right shift is arithmetic. Masking reproduces uint32_t logical >> 17
-// and 32-bit wrap after each xor as Airwindows xorshift32 expects.
+// EEL's right shift is arithmetic. Masking reproduces uint32_t logical >> 17.
 function aw_xorshift32(v)
 (
-    v ~= v << 13; v &= 4294967295;
-    v ~= (v >> 17) & 32767; v &= 4294967295;
-    v ~= v << 5; v &= 4294967295;
+    v ~= v << 13;
+    v ~= (v >> 17) & 32767;
+    v ~= v << 5;
     v;
 );
 
 function aw_u32(v)
 (
     v < 0 ? v + 4294967296 : v;
-);
-
-function aw_float_exponent(v) local(a)
-(
-    a = abs(v);
-    a > 0 ? floor(log(a) / 0.69314718055994530941723212145818) + 1 : 0;
 );
 
 consoleType = 0;
@@ -94,12 +87,15 @@ fpdR = 1;
 while (fpdR < 16386) (
     fpdR = floor(rand(2147483647));
 );
+cachedRate = cachedConsoleType = cachedDrive = cachedOutput = -1;
 
 @sample
 // -----------------------------------------------------------------------------
 // Parameter mapping: identical behavior to A/B/C in ChannelX.
 // B is displayed as 0..200%, so density is simply drive / 100.
 // -----------------------------------------------------------------------------
+(srate != cachedRate || consoleType != cachedConsoleType || drive != cachedDrive || output != cachedOutput) ? (
+cachedRate = srate; cachedConsoleType = consoleType; cachedDrive = drive; cachedOutput = output;
 overallscale = srate / 44100;
 density = drive * 0.01;
 phattity = density - 1;
@@ -128,6 +124,7 @@ mode == 0 ? (
     threshold = 0.092;
 );
 rbAmount /= overallscale;
+);
 
 inputSampleL = spl0;
 inputSampleR = spl1;
@@ -322,14 +319,10 @@ outLevel < 1 ? (
 );
 
 // -----------------------------------------------------------------------------
-// Airwindows 32-bit stereo floating-point dither, translated for EEL integer ops.
+// Advance the Airwindows RNG without redundant intermediate-stage float dither.
 // -----------------------------------------------------------------------------
-expL = aw_float_exponent(inputSampleL);
 fpdL = aw_xorshift32(fpdL);
 uL = aw_u32(fpdL);
-inputSampleL += (uL - 2147483647) * 0.00000000000000000000000000000000000000000003553 * pow(2, expL + 62);
-
-expR = aw_float_exponent(inputSampleR);
 fpdR = aw_xorshift32(fpdR);
 uR = aw_u32(fpdR);
 uDist = abs(uL - uR);
@@ -337,7 +330,6 @@ uDist = abs(uL - uR);
     fpdR = aw_xorshift32(fpdR);
     uR = aw_u32(fpdR);
 );
-inputSampleR += (uR - 2147483647) * 0.00000000000000000000000000000000000000000003553 * pow(2, expR + 62);
 
 spl0 = inputSampleL;
 spl1 = inputSampleR;

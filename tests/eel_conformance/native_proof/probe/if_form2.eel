@@ -1,0 +1,4 @@
+@init
+x = 0;
+@sample
+if (spl0 > 0) spl0 = 0;

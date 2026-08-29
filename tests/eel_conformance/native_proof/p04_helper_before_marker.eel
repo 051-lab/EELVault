@@ -1,0 +1,7 @@
+// native: FAIL
+function doubleit(x) ( x * 2 );
+@init
+g = 1.0;
+@sample
+spl0 = doubleit(spl0);
+spl1 = doubleit(spl1);

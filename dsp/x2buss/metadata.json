@@ -1,0 +1,15 @@
+{
+  "name": "x2buss",
+  "displayName": "X2Buss - Airwindows Buss Processor",
+  "version": "1.0.0",
+  "status": "experimental",
+  "type": "airwindows-buss",
+  "target": ["rootless-jamesdsp", "jdsp4linux"],
+  "file": "x2buss.eel",
+  "versions": {"v1.0.0": "versions/v1.0.0-port.eel"},
+  "parameters": {"high": 0.5, "hmid": 0.5, "lmid": 0.5, "bass": 0.5, "highF": 0.5, "hmidF": 0.5, "lmidF": 0.5, "bassF": 0.5, "thresh": 1.0, "fader": 0.5},
+  "hasUserControls": true,
+  "license": "MIT",
+  "sourceCommit": "a2a6f9abdcda6ac1f39d504fe9313f507fba9261",
+  "sourceBlob": "f9c894cbb762b14624f060c25525a9ec4565ad87"
+}

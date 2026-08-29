@@ -1088,6 +1088,27 @@ def cmd_device(args: argparse.Namespace) -> int:
             print(md)
         return 0 if (args.dry_run or res.get("ok")) else 1
 
+    if args.device_cmd == "push-liveprog":
+        try:
+            res = device.push_liveprog_files(
+                [Path(path) for path in args.files], args.variant, dry_run=args.dry_run
+            )
+        except ValueError as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 1
+        lines = [
+            "# Push LiveProg files",
+            "",
+            f"- Variant: `{res['package']}`",
+            f"- Remote directory: `{res['remote_dir']}`",
+            "",
+        ]
+        for entry in res["files"]:
+            state = "dry run" if args.dry_run else ("verified" if entry["verified"] else "failed")
+            lines.append(f"- `{entry['local']}` -> `{entry['remote']}`: {state}")
+        print("\n".join(lines))
+        return 0 if (args.dry_run or res["ok"]) else 1
+
     if args.device_cmd == "cpu":
         pkg = device.VARIANT_PACKAGES[args.variant]
         cpu, pid = device.cpu_percent(pkg, window=args.window)
@@ -1426,6 +1447,12 @@ def build_parser() -> argparse.ArgumentParser:
                     help="print the commands without touching the device")
     dp.add_argument("--report", help="write markdown report to this path (default: stdout)")
     _add_serial(dp)
+
+    dpush = dd.add_parser("push-liveprog", help="push EEL files and verify hashes without editing app preferences")
+    dpush.add_argument("files", nargs="+")
+    dpush.add_argument("--variant", choices=list(device.VARIANT_PACKAGES), default="v4a")
+    dpush.add_argument("--dry-run", action="store_true")
+    _add_serial(dpush)
 
     dc = dd.add_parser("cpu", help="sample the running engine CPU percentage")
     dc.add_argument("--variant", choices=list(device.VARIANT_PACKAGES), default="normal")

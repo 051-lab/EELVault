@@ -1,0 +1,7 @@
+// native: FAIL
+@init
+x = 0;
+@sample
+spl0 *= 1.0;
+@sample
+spl1 *= 1.0;

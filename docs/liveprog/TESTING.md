@@ -1,5 +1,48 @@
 # Testing — RJDSP LiveProg EEL2
 
+## Linter
+
+```bash
+python -m rjdsp_eel.cli lint path/to/effect.eel
+```
+
+`lint` runs 16 static checks (EEL101–EEL403) against the portable profile. Full diagnostic reference: `docs/liveprog/ERROR_REFERENCE.md`.
+
+### Suppressing false positives
+
+Suppressions are line- or divisor-scoped — there is no blanket file-wide suppression.
+
+```eel
+// Same line, or a comment line directly above the code:
+spl0 = spl0 / denom;  // rjdsp-eel: ignore EEL401 -- denom provably >= 4
+
+// Divisor-scoped (suppresses EEL401 for divisions by these variables):
+// rjdsp-eel: ignore-divisor a0b, a0t -- RBJ biquad denominators, >= min(2, 2A) > 0
+a0b = (A + 1) + (A - 1) * cw + 2 * sqA * al;
+```
+
+Every suppression must carry a comment explaining why the construct is safe. A suppression that hides a real defect is a bug.
+
+### Guard recognition
+
+EEL401 (division) and EEL402 (log) perform bounded value-flow analysis and accept these safe patterns without suppression:
+
+- same-line guards (`x != 0`, ternary `x ? (...) : (...)`, preceding `x == 0` check)
+- threshold guards (`gEnv < 0.000001 ? (...) : ( ... / gEnv )`)
+- `abs(x) > tiny ? (...)` block guards with the divisor derived from `x`
+- clamped constants (`d = K - var` with `var` clamped so `d > 0`)
+- never-zero functions: `exp(...)`, `pow(2, ...)`, `K + floor(...)` with `K > 0` (tracked across `@init`/`@slider` into `@sample`)
+
+Example — provably safe and NOT flagged:
+
+```eel
+density > 1 ? density = 1;
+nonLin = 5 - density;              // nonLin in [4, 5]
+scale = abs(2 - ((spl0 + nonLin) / nonLin));   // no EEL401
+```
+
+Covered by fixtures `tests/eel_conformance/valid/threshold_guarded_division.eel` and `tests/eel_conformance/valid/suppressed_division.eel`.
+
 ## Conformance Suite
 
 ```bash

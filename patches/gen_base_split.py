@@ -8,7 +8,7 @@ import re
 import subprocess
 import sys
 
-REPO = r"C:/Users/soloa/Documents/RootlessJamesDSP"
+REPO = r"C:/Users/soloa/Documents/RootlessJamesDSP-Dev/RootlessJamesDSP"
 OUT = os.path.dirname(os.path.abspath(__file__)) + os.sep
 
 PATH = "app/src/main/cpp/libjamesdsp-wrapper/JamesDspWrapper.cpp"

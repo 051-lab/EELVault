@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import os
 import re
+import hashlib
 import struct
 import subprocess
 import sys
@@ -628,6 +629,40 @@ def deploy(processor: str, variant: str, slot: int, enable: bool, dry_run: bool)
     if ok:
         verify = read_file(target_pref)
         result["pref_now"] = parse_liveprog_xml(verify or "", slot)
+    return result
+
+
+def push_liveprog_files(paths: list[Path], variant: str, dry_run: bool = False) -> dict:
+    """Push EEL files to shared storage and verify each remote SHA-256."""
+    package = VARIANT_PACKAGES[variant]
+    remote_dir = liveprog_dir(package)
+    result: dict = {"package": package, "remote_dir": remote_dir, "files": [], "ok": True}
+    for source in paths:
+        source = Path(source)
+        if source.suffix.lower() != ".eel" or not source.is_file():
+            raise ValueError(f"not an EEL file: {source}")
+        digest = hashlib.sha256(source.read_bytes()).hexdigest()
+        remote = f"{remote_dir}/{source.name}"
+        entry = {"local": str(source), "remote": remote, "sha256": digest, "verified": False}
+        result["files"].append(entry)
+        if dry_run:
+            continue
+        rc, _, err = adb("shell", "mkdir", "-p", remote_dir)
+        if rc != 0:
+            entry["error"] = err.strip()
+            result["ok"] = False
+            continue
+        rc, out, err = adb("push", str(source), remote)
+        if rc != 0:
+            entry["error"] = (out + err).strip()
+            result["ok"] = False
+            continue
+        rc, out, err = adb("shell", "sha256sum", remote)
+        remote_digest = out.split()[0].lower() if rc == 0 and out.split() else ""
+        entry["verified"] = remote_digest == digest
+        if not entry["verified"]:
+            entry["error"] = err.strip() or f"remote hash {remote_digest or 'unavailable'}"
+            result["ok"] = False
     return result
 
 

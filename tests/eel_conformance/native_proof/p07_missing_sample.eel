@@ -1,0 +1,3 @@
+// native: FAIL
+@init
+x = 0;

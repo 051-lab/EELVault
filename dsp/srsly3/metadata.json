@@ -1,0 +1,15 @@
+{
+  "name": "srsly3",
+  "displayName": "Srsly3 - Airwindows Stereo Processor",
+  "version": "1.0.0",
+  "status": "experimental",
+  "type": "airwindows-stereo",
+  "target": ["rootless-jamesdsp", "jdsp4linux"],
+  "file": "srsly3.eel",
+  "versions": {"v1.0.0": "versions/v1.0.0-port.eel"},
+  "parameters": {"center": 0.5, "space": 0.5, "level": 1.0, "q": 0.5, "nonlin": 0.5, "wet": 1.0},
+  "hasUserControls": true,
+  "license": "MIT",
+  "sourceCommit": "a2a6f9abdcda6ac1f39d504fe9313f507fba9261",
+  "sourceBlob": "0f7bf2d62c1064b400513f67a34e717f45eecd72"
+}

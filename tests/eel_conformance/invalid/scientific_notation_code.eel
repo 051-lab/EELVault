@@ -1,7 +1,9 @@
 // conformance/invalid/scientific_notation_code.eel
 // expected: FAIL
 // expected_error: portability
-// Reason: scientific notation (1e-3) in executable code is not verified for the target engine. Prefer explicit decimal literals.
+// native: PASS (scientific notation compiles in pinned NSEEL, proof p15)
+// policy: PASS
+// Reason: scientific notation (1e-3) is natively valid; kept for legacy header compat.
 
 desc: Scientific Notation Warning
 

@@ -1,11 +1,11 @@
 [build-system]
 requires = ["setuptools>=68"]
-build-backend = "setuptools.backends._legacy:_Backend"
+build-backend = "setuptools.build_meta"
 
 [project]
 name = "rjdsp-eel"
-version = "0.5.0-beta"
-description = "051-lab RJDSP LiveProg EEL2 Validator — authoritative development toolchain for .eel audio-DSP scripts"
+version = "0.6.0-beta"
+description = "051-lab RJDSP LiveProg EEL2 Validator — authoritative development toolchain for .eel audio-DSP scripts (native NSEEL compiler gate)"
 readme = "README.md"
 license = {text = "MIT"}
 requires-python = ">=3.10"
@@ -20,7 +20,11 @@ classifiers = [
 [project.scripts]
 rjdsp-eel = "rjdsp_eel.cli:main"
 
+[tool.setuptools]
+package-dir = {"" = "tools"}
+
 [tool.setuptools.packages.find]
+where = ["tools"]
 include = ["rjdsp_eel*"]
 
 [tool.pytest.ini_options]

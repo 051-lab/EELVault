@@ -8,7 +8,7 @@
 import io
 import sys
 
-REPO = r"C:/Users/soloa/Documents/RootlessJamesDSP-ViPER4Android"
+REPO = r"C:/Users/soloa/Documents/RootlessJamesDSP-Dev/RootlessJamesDSP-ViPER4Android"
 
 OPS = []
 

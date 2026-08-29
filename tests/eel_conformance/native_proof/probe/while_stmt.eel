@@ -1,0 +1,8 @@
+@init
+x = 0;
+@sample
+x = 0;
+while (x < 3) (
+    x += 1;
+);
+spl0 *= x;

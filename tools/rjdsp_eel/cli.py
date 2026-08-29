@@ -36,6 +36,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         return cmd_test(args)
     elif cmd == "test-runtime":
         return cmd_test_runtime(args)
+    elif cmd == "test-native":
+        return cmd_test_native(args)
+    elif cmd == "test-runtime-native":
+        return cmd_test_runtime_native(args)
     elif cmd == "storm-check":
         return cmd_storm_check(args)
     elif cmd in ("--help", "-h", "help"):
@@ -53,8 +57,10 @@ def _usage() -> int:
     print("  lint <file>       Static profile-driven diagnostics")
     print("  check <file>      Section-split validation")
     print("  inspect <file>    Metadata and structure inspection")
-    print("  test <dir>        Run conformance fixture tests")
+    print("  test <dir>        Run conformance fixture tests (policy/linter)")
     print("  test-runtime      Run DSP safety matrix on all processors")
+    print("  test-native <dir> Run conformance fixtures through the REAL NSEEL compiler")
+    print("  test-runtime-native <file> Actual-EEL runtime matrix on a compiled script")
     print("  storm-check       Detect apply-storm patterns in RJDSP logs")
     return 1
 
@@ -85,13 +91,25 @@ def cmd_lint(args: list[str]) -> int:
 
 
 def cmd_check(args: list[str]) -> int:
+    """Native compiler gate: run the real NSEEL/LiveProg validation path.
+
+    This is the authoritative gate (V4 requirement). If the native
+    validator is not built, check FAILS with validator-unavailable — it
+    never silently falls back to the heuristic linter.
+    """
     if not args:
         print("rjdsp-eel check: missing file argument")
         return 1
 
     path = args[0]
-    from .checker import check_and_print
-    return check_and_print(path)
+    from .nativecheck import check_and_print_native, validator_available
+    if not validator_available():
+        print("rjdsp-eel check: native NSEEL validator unavailable.")
+        print("  Build it with:  native\\build_msvc.bat   (Windows/MSVC)")
+        print("  or set RJDSP_EEL_NATIVE_BIN to the eel_check binary.")
+        print("  NOTE: heuristic lint results are NOT an authoritative pass.")
+        return 1
+    return check_and_print_native(path)
 
 
 def cmd_inspect(args: list[str]) -> int:
@@ -276,6 +294,101 @@ def cmd_test_runtime(args: list[str]) -> int:
         print(format_table(results))
 
     return 0 if all(r.all_passed for r in results) else 1
+
+
+def cmd_test_native(args: list[str]) -> int:
+    """Run conformance fixtures through the REAL NSEEL compiler (Gate 3).
+
+    Each fixture may declare:
+      // native: PASS|FAIL      (expected real-compiler result)
+      // policy: PASS|FAIL      (expected portable-policy/linter result)
+    If `native:` is absent the fixture is counted as native-untested.
+    Returns 0 if all declared native expectations match, else 1.
+    """
+    if not args:
+        print("rjdsp-eel test-native: missing directory argument")
+        return 1
+    from pathlib import Path
+    import re
+    from .nativecheck import run_native, find_validator, ENGINE_SHA
+
+    if find_validator() is None:
+        print("rjdsp-eel test-native: native validator unavailable (build native\\build_msvc.bat)")
+        return 1
+
+    root = Path(args[0])
+    if not root.is_dir():
+        print(f"rjdsp-eel test-native: '{root}' is not a directory")
+        return 1
+
+    eel_files = sorted(root.rglob("*.eel"))
+    if not eel_files:
+        print(f"rjdsp-eel test-native: no .eel files found in '{root}'")
+        return 1
+
+    passed = failed = untested = 0
+    mismatches: list[str] = []
+    for f in eel_files:
+        src = f.read_text(encoding="utf-8", errors="replace")
+        m = re.search(r"//\s*native:\s*(PASS|FAIL)", src)
+        if not m:
+            untested += 1
+            continue
+        expected = m.group(1)
+        try:
+            result = run_native(f)
+        except FileNotFoundError:
+            print(f"  [UNAVAILABLE] {f}")
+            return 1
+        actual = "PASS" if result.ok else "FAIL"
+        rel = f.relative_to(root)
+        if actual == expected:
+            passed += 1
+            print(f"  [ok] {rel}: native {actual} (rc={result.return_code})")
+        else:
+            failed += 1
+            mismatches.append(str(rel))
+            print(f"  [FAIL] {rel}: expected native {expected} but got {actual} "
+                  f"(rc={result.return_code}, {result.error})")
+            if result.nseel_error:
+                print(f"         NSEEL: {result.nseel_error[:90]}")
+
+    print(f"\nnative conformance (engine {ENGINE_SHA[:12]}): "
+          f"{passed} passed, {failed} failed, {untested} without native: tag")
+    if mismatches:
+        print("mismatched:", ", ".join(mismatches))
+    return 1 if failed else 0
+
+
+def cmd_test_runtime_native(args: list[str]) -> int:
+    """Run the actual-EEL runtime matrix (Gate 4): feed the signal matrix
+    through REAL compiled .eel scripts and report a pass/fail table."""
+    if not args:
+        print("rjdsp-eel test-runtime-native: missing .eel file argument")
+        return 1
+    from pathlib import Path
+    from .native_runtime import run_native_matrix, identity_script
+    from .nativecheck import find_validator
+
+    if find_validator() is None:
+        print("rjdsp-eel test-runtime-native: native validator unavailable")
+        return 1
+
+    paths = [Path(a) for a in args]
+    ok = True
+    for p in paths:
+        if not p.is_file():
+            print(f"  [SKIP] {p}: not a file")
+            continue
+        res = run_native_matrix(p)
+        s = res["summary"]
+        status = "PASS" if s["all_passed"] else "FAIL"
+        if not s["all_passed"]:
+            ok = False
+        print(f"  [{status}] {p}: {s['passed_checks']}/{s['total_checks']} checks")
+        for f in s["failures"]:
+            print(f"       {f}")
+    return 0 if ok else 1
 
 
 def cmd_storm_check(args: list[str]) -> int:

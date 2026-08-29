@@ -7,7 +7,7 @@ import re
 import subprocess
 import sys
 
-REPO = r"C:/Users/soloa/Documents/RootlessJamesDSP-ViPER4Android"
+REPO = r"C:/Users/soloa/Documents/RootlessJamesDSP-Dev/RootlessJamesDSP-ViPER4Android"
 OUT = os.path.dirname(os.path.abspath(__file__)) + os.sep
 
 HDR = "app/src/main/cpp/libjamesdsp/Main/libjamesdsp/jni/jamesdsp/jdsp/jdsp_header.h"

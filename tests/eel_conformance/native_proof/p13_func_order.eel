@@ -1,0 +1,6 @@
+// native: PASS
+@init
+g = 1.0;
+function doubleit(x) ( x * 2 );
+@sample
+spl0 = doubleit(spl0);

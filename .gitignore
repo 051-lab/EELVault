@@ -50,3 +50,12 @@ tools/audiogate/audiogate
 
 # Reference archives
 *.tar.gz
+# Native validator build artifacts
+*.obj
+*.exe
+native/build/
+
+# Generated packaging and device staging
+build/
+*.egg-info/
+.device-airwindows-chain/

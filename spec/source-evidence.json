@@ -1,0 +1,135 @@
+{
+  "schema_version": "1.0.0",
+  "evidence_version": "0.6.0-beta",
+  "generated": "2026-08-26",
+  "engine": {
+    "app_repository": "https://github.com/timschneeb/RootlessJamesDSP",
+    "app_branch": "master",
+    "app_commit": "60d25ae",
+    "engine_repository": "https://github.com/ThePBone/JamesDSPManager",
+    "engine_branch": "extensions",
+    "engine_commit": "1b9f89dbd4b332a07724beb41d58bc2ffcb05395",
+    "engine_source_root": "Main/libjamesdsp/jni/jamesdsp/jdsp/Effects/eel2",
+    "liveprog_wrapper": "Main/libjamesdsp/jni/jamesdsp/jdsp/Effects/liveprogWrapper.c",
+    "wrapper_jni": "app/src/main/cpp/libjamesdsp-wrapper/JamesDspWrapper.cpp"
+  },
+  "behaviors": [
+    {
+      "id": "SPLITTER_RAW_STRSTR",
+      "behavior": "LiveProg section splitter uses raw strstr(\"@init\") and strstr(\"@sample\"); markers found anywhere including comments/desc lines",
+      "repository": "https://github.com/ThePBone/JamesDSPManager",
+      "commit": "1b9f89dbd4b332a07724beb41d58bc2ffcb05395",
+      "source_path": "Main/libjamesdsp/jni/jamesdsp/jdsp/Effects/liveprogWrapper.c",
+      "symbol": "LiveProgStringParser",
+      "test_id": "tests/eel_conformance/native_proof/p08_indented_marker.eel"
+    },
+    {
+      "id": "SPLITTER_ONLY_INIT_SAMPLE",
+      "behavior": "Only @init and @sample are recognized; @slider/@block not handled by this engine version",
+      "repository": "https://github.com/ThePBone/JamesDSPManager",
+      "commit": "1b9f89dbd4b332a07724beb41d58bc2ffcb05395",
+      "source_path": "Main/libjamesdsp/jni/jamesdsp/jdsp/Effects/liveprogWrapper.c",
+      "symbol": "LiveProgStringParser",
+      "test_id": "tests/eel_conformance/native_proof/probe/slider_marker.eel"
+    },
+    {
+      "id": "LOAD_COMMONFUNCS_INIT",
+      "behavior": "@init compiled with NSEEL_code_compile_ex(..., 0, NSEEL_CODE_COMPILE_FLAG_COMMONFUNCS=1) then executed once",
+      "repository": "https://github.com/ThePBone/JamesDSPManager",
+      "commit": "1b9f89dbd4b332a07724beb41d58bc2ffcb05395",
+      "source_path": "Main/libjamesdsp/jni/jamesdsp/jdsp/Effects/liveprogWrapper.c",
+      "symbol": "LiveProgLoadCode",
+      "test_id": "tests/eel_conformance/native_proof/p05_helper_canonical.eel"
+    },
+    {
+      "id": "HOST_VARS_REGISTERED",
+      "behavior": "srate, spl0, spl1 registered as host float* variables before compilation",
+      "repository": "https://github.com/ThePBone/JamesDSPManager",
+      "commit": "1b9f89dbd4b332a07724beb41d58bc2ffcb05395",
+      "source_path": "Main/libjamesdsp/jni/jamesdsp/jdsp/Effects/liveprogWrapper.c",
+      "symbol": "LiveProgConstructor / LiveProgLoadCode",
+      "test_id": "tests/eel_conformance/native_proof/p03_valid_gain.eel"
+    },
+    {
+      "id": "NSEEL_VM_FLOAT32",
+      "behavior": "NSEEL VM variables are 32-bit single-precision float (varTable_Values is float**, regvar returns float*)",
+      "repository": "https://github.com/ThePBone/JamesDSPManager",
+      "commit": "1b9f89dbd4b332a07724beb41d58bc2ffcb05395",
+      "source_path": "Main/libjamesdsp/jni/jamesdsp/jdsp/Effects/eel2/ns-eel-int.h",
+      "symbol": "compileContext / NSEEL_VM_regvar",
+      "test_id": null
+    },
+    {
+      "id": "NO_IF_STATEMENT",
+      "behavior": "C-style if/else statements are NOT supported; native error 'if' undefined. Use ? : ternary.",
+      "repository": "https://github.com/ThePBone/JamesDSPManager",
+      "commit": "1b9f89dbd4b332a07724beb41d58bc2ffcb05395",
+      "source_path": "Main/libjamesdsp/jni/jamesdsp/jdsp/Effects/eel2/nseel-compiler.c",
+      "symbol": "NSEEL_code_compile_ex / nseelparse",
+      "test_id": "tests/eel_conformance/native_proof/p01_c_braces.eel"
+    },
+    {
+      "id": "TRIPLE_EQUALS_VALID",
+      "behavior": "=== and !== are exact-comparison operators and compile natively",
+      "repository": "https://github.com/ThePBone/JamesDSPManager",
+      "commit": "1b9f89dbd4b332a07724beb41d58bc2ffcb05395",
+      "source_path": "Main/libjamesdsp/jni/jamesdsp/jdsp/Effects/eel2/nseel-compiler.c",
+      "symbol": "nseelparse / tokenizer",
+      "test_id": "tests/eel_conformance/native_proof/p11_triple_eq.eel"
+    },
+    {
+      "id": "SCIENTIFIC_NOTATION_VALID",
+      "behavior": "Scientific literals (1e-3, 2.0E4) compile and run natively",
+      "repository": "https://github.com/ThePBone/JamesDSPManager",
+      "commit": "1b9f89dbd4b332a07724beb41d58bc2ffcb05395",
+      "source_path": "Main/libjamesdsp/jni/jamesdsp/jdsp/Effects/eel2/nseel-compiler.c",
+      "symbol": "NSEEL_code_compile_ex",
+      "test_id": "tests/eel_conformance/native_proof/p15_scientific.eel"
+    },
+    {
+      "id": "RECURSION_UNSUPPORTED",
+      "behavior": "Recursive functions fail to compile ('fact' undefined at its own definition)",
+      "repository": "https://github.com/ThePBone/JamesDSPManager",
+      "commit": "1b9f89dbd4b332a07724beb41d58bc2ffcb05395",
+      "source_path": "Main/libjamesdsp/jni/jamesdsp/jdsp/Effects/eel2/nseel-compiler.c",
+      "symbol": "NSEEL_code_compile_ex",
+      "test_id": "tests/eel_conformance/native_proof/p14_recursion.eel"
+    },
+    {
+      "id": "NAN_INF_SANITIZE",
+      "behavior": "NaN/Inf samples written back as 0 in LiveProgProcess",
+      "repository": "https://github.com/ThePBone/JamesDSPManager",
+      "commit": "1b9f89dbd4b332a07724beb41d58bc2ffcb05395",
+      "source_path": "Main/libjamesdsp/jni/jamesdsp/jdsp/Effects/liveprogWrapper.c",
+      "symbol": "LiveProgProcess",
+      "test_id": null
+    },
+    {
+      "id": "FUNCTION_VISIBILITY_INIT_TO_SAMPLE",
+      "behavior": "Functions defined in @init are visible from @sample; functions before first marker are not",
+      "repository": "https://github.com/ThePBone/JamesDSPManager",
+      "commit": "1b9f89dbd4b332a07724beb41d58bc2ffcb05395",
+      "source_path": "Main/libjamesdsp/jni/jamesdsp/jdsp/Effects/liveprogWrapper.c",
+      "symbol": "LiveProgLoadCode (COMMONFUNCS flag)",
+      "test_id": "tests/eel_conformance/native_proof/p04_helper_before_marker.eel"
+    },
+    {
+      "id": "DUPLICATE_SAMPLE_FAILS",
+      "behavior": "Duplicate @sample lands in sample body and fails with 'syntax error: @sampl'",
+      "repository": "https://github.com/ThePBone/JamesDSPManager",
+      "commit": "1b9f89dbd4b332a07724beb41d58bc2ffcb05395",
+      "source_path": "Main/libjamesdsp/jni/jamesdsp/jdsp/Effects/liveprogWrapper.c",
+      "symbol": "LiveProgStringParser",
+      "test_id": "tests/eel_conformance/native_proof/p06_dup_sample.eel"
+    },
+    {
+      "id": "EMPTY_SECTION_FAILS",
+      "behavior": "Empty @init fails rc=-1; empty @sample body fails rc=-3",
+      "repository": "https://github.com/ThePBone/JamesDSPManager",
+      "commit": "1b9f89dbd4b332a07724beb41d58bc2ffcb05395",
+      "source_path": "Main/libjamesdsp/jni/jamesdsp/jdsp/Effects/liveprogWrapper.c",
+      "symbol": "LiveProgLoadCode / checkErrorCode",
+      "test_id": "tests/eel_conformance/native_proof/probe/empty_init.eel"
+    }
+  ]
+}

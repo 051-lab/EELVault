@@ -336,7 +336,7 @@ class TestCli(unittest.TestCase):
             self.assertTrue(overlay.exists())
             dtext = diff.read_text(encoding="utf-8")
             self.assertIn("Level-matched: yes", dtext)
-            self.assertIn("| 500–1k Hz |", dtext)
+            self.assertIn("| 500-1k Hz |", dtext)
 
     def test_measure_harmonics(self):
         with tempfile.TemporaryDirectory() as td:
@@ -512,7 +512,7 @@ class TestCli(unittest.TestCase):
                 cwd=ROOT, check=True, capture_output=True,
             )
             text = report.read_text(encoding="utf-8")
-            self.assertIn("Bench — all processor models", text)
+            self.assertIn("Bench -- all processor models", text)
             self.assertIn("SoloConsole", text)
             self.assertIn("DRAGON", text)
             self.assertIn("STILLROOM", text)
@@ -534,7 +534,7 @@ class TestCli(unittest.TestCase):
                 cwd=ROOT, check=True, capture_output=True,
             )
             text = report.read_text(encoding="utf-8")
-            self.assertIn("Bench — all processor models", text)
+            self.assertIn("Bench -- all processor models", text)
             self.assertIn("SoloConsole", text)
 
     def test_validate_soloconsole(self):
@@ -550,7 +550,7 @@ class TestCli(unittest.TestCase):
                 cwd=ROOT, capture_output=True, text=True,
             )
             text = report.read_text(encoding="utf-8")
-            self.assertIn("Validate — SoloConsole", text)
+            self.assertIn("Validate -- SoloConsole", text)
             self.assertIn("ALL PASS", text)
             self.assertEqual(r.returncode, 0)
 
@@ -627,7 +627,7 @@ class TestCli(unittest.TestCase):
                 cwd=ROOT, capture_output=True, text=True,
             )
             text = report.read_text(encoding="utf-8")
-            self.assertIn("Validate — SoloConsole", text)
+            self.assertIn("Validate -- SoloConsole", text)
             # Alias test may fail if targets are too strict; check it at least runs
             self.assertIn("alias", text.lower())
 
@@ -770,7 +770,7 @@ class TestRender(unittest.TestCase):
             )
             self.assertTrue(wet.exists())
             text = report.read_text(encoding="utf-8")
-            self.assertIn("Render — DRAGON v1.0.0", text)
+            self.assertIn("Render -- DRAGON v1.0.0", text)
             self.assertIn("Record Drive", text)
             self.assertIn("Dry vs wet (auto-compare)", text)
 
@@ -814,7 +814,7 @@ class TestRender(unittest.TestCase):
             )
             self.assertTrue(wet.exists())
             text = report.read_text(encoding="utf-8")
-            self.assertIn("Render — STILLROOM v0.1.0", text)
+            self.assertIn("Render -- STILLROOM v0.1.0", text)
             self.assertIn("| Space |", text)
             self.assertIn("Dry vs wet (auto-compare)", text)
 
@@ -863,7 +863,7 @@ class TestRender(unittest.TestCase):
             )
             self.assertTrue(wet.exists())
             text = report.read_text(encoding="utf-8")
-            self.assertIn("Render — ANIMA v1.0.2", text)
+            self.assertIn("Render -- ANIMA v1.0.2", text)
             self.assertIn("Limiter ceiling", text)
             self.assertIn("Dry vs wet (auto-compare)", text)
 
@@ -887,7 +887,7 @@ class TestRender(unittest.TestCase):
             self.assertTrue(overlay.exists())
             self.assertTrue(spec.exists())
             text = report.read_text(encoding="utf-8")
-            self.assertIn("Render — SoloConsole", text)
+            self.assertIn("Render -- SoloConsole", text)
             self.assertIn("THD+N", text)
             self.assertIn("Dry vs wet (auto-compare)", text)
             self.assertIn("Level-matched", text)
@@ -973,7 +973,7 @@ class TestRender(unittest.TestCase):
             )
             self.assertTrue(wet.exists())
             text = report.read_text(encoding="utf-8")
-            self.assertIn("Render — Material Memory", text)
+            self.assertIn("Render -- Material Memory", text)
             self.assertIn("| Excite |", text)
             self.assertIn("Dry vs wet (auto-compare)", text)
 

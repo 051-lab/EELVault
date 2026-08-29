@@ -259,23 +259,29 @@ def _check_unknown_sections(src: str, result: LintResult) -> None:
             name = m.group(1)
             if name not in known_set and name != "serialize":
                 _add(result, "EEL106", "error",
-                     f"Unknown lifecycle section: @{name} — not supported by RJDSP LiveProg",
+                     f"Unknown lifecycle section: @{name} — not supported by the native engine",
                      line=i,
-                     suggestion="Only @init, @slider, @block, @sample are supported in RJDSP LiveProg.")
+                     suggestion="Only @init and @sample are recognized by the native splitter (liveprogWrapper.c). @slider/@block are NOT supported in this engine version (VERIFIED_NATIVE).")
 
 
 def _check_leading_whitespace_markers(src: str, result: LintResult) -> None:
-    """Detect lifecycle markers with leading whitespace (EEL107) — may not be recognized."""
+    """Informational note on lifecycle markers with leading whitespace (EEL107).
+
+    VERIFIED_NATIVE (Gate 3, proof case p08): the liveprogWrapper.c splitter
+    finds markers via raw strstr("@init")/strstr("@sample"), so leading
+    whitespace is ACCEPTED and the section is still recognized. This is kept
+    as an info-level STYLE note only, never an error.
+    """
     section_order = lifecycle_sections()
     for i, line in enumerate(src.split("\n"), 1):
         if line.startswith(" ") or line.startswith("\t"):
             stripped = line.strip()
             for name in section_order:
                 if stripped == name or stripped.startswith(name + " ") or stripped.startswith(name + "\t"):
-                    _add(result, "EEL107", "error",
-                         f"Lifecycle marker {name} has leading whitespace — treated as code, not a section marker",
+                    _add(result, "EEL107", "info",
+                         f"Lifecycle marker {name} has leading whitespace — accepted natively, but style-recommend column 0",
                          line=i,
-                         suggestion=f"Remove leading whitespace from '{name}' — it must start at column 0.")
+                         suggestion=f"Keep '{name}' at column 0 for canonical formatting (native accepts indented markers).")
 
 
 def _check_parameter_placement(src: str, result: LintResult) -> None:
@@ -333,30 +339,23 @@ def _check_cpp_syntax(src: str, result: LintResult) -> None:
                  f"Increment/decrement operator not available in EEL2: {code_only}",
                  line=i, suggestion="Use 'x += 1' or 'x -= 1' instead.")
         if re.search(r"(?<!\w)while\s*\(", code_only):
-            in_realtime = in_section in ("@sample", "@block")
-            sev = "error" if in_realtime else "warning"
-            msg = ("while() in @sample/@block — unbounded realtime computation risk"
-                   if in_realtime else
-                   "while() loop — prefer loop(count, ...) for deterministic iteration")
-            _add(result, "EEL302", sev, msg,
-                 line=i, suggestion="Replace with loop(count, ...) for deterministic behavior.")
+            # VERIFIED_NATIVE: while() compiles in the pinned NSEEL (probe case
+            # while_stmt). Kept as a realtime-safety STYLE warning only, never
+            # a syntax error.
+            in_realtime = in_section in ("@sample",)
+            _add(result, "EEL302", "warning" if in_realtime else "info",
+                 "while() loop — bounded loops preferred for realtime determinism (natively valid)",
+                 line=i, suggestion="Consider loop(count, ...) for deterministic iteration.")
 
 
 def _check_triple_equals(src: str, result: LintResult) -> None:
-    """Detect === (JS identity) operator — not valid EEL2 (EEL304)."""
-    lines = src.split("\n")
-    in_section = ""
-    for i, line in enumerate(lines, 1):
-        stripped = line.strip()
-        if stripped in ("@init", "@slider", "@block", "@sample"):
-            in_section = stripped
-            continue
-        if stripped.startswith("//"):
-            continue
-        if "===" in stripped:
-            _add(result, "EEL304", "error",
-                 f"JS identity operator === is not valid EEL2: {stripped[:60]}",
-                 line=i, suggestion="Use == for equality comparison in EEL2.")
+    """No-op: === and !== are VALID EEL2 exact-comparison operators.
+
+    VERIFIED_NATIVE (Gate 3, proof cases p11/p12): the pinned NSEEL compiler
+    accepts === and !== (exact comparison). The old "JS-only" classification
+    was a falsehood. Kept as a stub so EEL304 is never emitted.
+    """
+    return
 
 
 def _check_hex_in_realtime(src: str, result: LintResult) -> None:
@@ -379,7 +378,12 @@ def _check_hex_in_realtime(src: str, result: LintResult) -> None:
 
 
 def _check_scientific_notation(src: str, result: LintResult) -> None:
-    """Warn about scientific notation in executable code."""
+    """Info-level note on scientific notation in executable code (EEL303).
+
+    VERIFIED_NATIVE (Gate 3, proof case p15): the pinned NSEEL compiler
+    accepts scientific literals (1e-3, 2.0E4) in executable code. Kept as an
+    info-level style note only; it is NOT an error.
+    """
     sections = lifecycle_sections()
     in_code = False
     for i, line in enumerate(src.split("\n"), 1):
@@ -388,14 +392,12 @@ def _check_scientific_notation(src: str, result: LintResult) -> None:
             in_code = stripped in sections or any(stripped.startswith(s) for s in sections)
             continue
         if in_code and not stripped.startswith("//"):
-            # Drop trailing comments so `x = 0.5; // 1e-20 note` is not flagged
-            # for the comment text.
             code_only = stripped.split("//")[0]
             if re.search(r"(?<!\w)([\d.]+e[+-]?\d+)", code_only, re.IGNORECASE):
-                _add(result, "EEL303", "error",
-                     f"Scientific notation in executable code: {stripped}",
+                _add(result, "EEL303", "info",
+                     f"Scientific notation in executable code (natively valid): {stripped}",
                      line=i,
-                     suggestion="Use explicit decimal literals instead of 1e-3 (write 0.001).")
+                     suggestion="NSEEL accepts 1e-3 natively; explicit decimals are a style preference only.")
 
 
 def _check_division_guards(src: str, result: LintResult) -> None:

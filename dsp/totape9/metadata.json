@@ -1,0 +1,15 @@
+{
+  "name": "totape9",
+  "displayName": "ToTape9 - Airwindows Tape",
+  "version": "1.0.0",
+  "status": "experimental",
+  "type": "airwindows-tape",
+  "target": ["rootless-jamesdsp", "jdsp4linux"],
+  "file": "totape9.eel",
+  "versions": {"v1.0.0": "versions/v1.0.0-port.eel"},
+  "parameters": {"input": 0.5, "tilt": 0.5, "shape": 0.5, "flutter": 0.5, "flutterSpeed": 0.5, "bias": 0.5, "headBump": 0.5, "headFreq": 0.5, "output": 0.5},
+  "hasUserControls": true,
+  "license": "MIT",
+  "sourceCommit": "a2a6f9abdcda6ac1f39d504fe9313f507fba9261",
+  "sourceBlob": "ebae3c790668a8ec1d2c41e91c7268c4be160d1a"
+}

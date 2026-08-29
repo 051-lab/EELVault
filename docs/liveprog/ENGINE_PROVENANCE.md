@@ -1,82 +1,79 @@
 # Engine Provenance
 
-**Profile version:** 0.5.0-beta | **Last updated:** 2026-08-24
+**Profile version:** 0.6.0-beta | **Last updated:** 2026-08-26 | **Evidence:** VERIFIED_SOURCE + VERIFIED_NATIVE
 
-## Source Repositories
+This document pins the exact native engine source the EELVault toolchain
+validates against. The native validator (`native/build/eel_check.exe`) is
+compiled from the pinned sources below, so `rjdsp-eel check` is a
+host-faithful compiler gate, not a regex emulation.
 
-| Repository | Purpose |
-|------------|---------|
-| [051-lab/RootlessJamesDSP](https://github.com/051-lab/RootlessJamesDSP) | Main Android app (release 1.6.14) |
-| [051-lab/RootlessJamesDSP-ViPER4Android-Edition](https://github.com/051-lab/RootlessJamesDSP-ViPER4Android-Edition) | ViPER4Android fork (release 2.5.1) |
-| [051-lab/JamesDSPManager](https://github.com/051-lab/JamesDSPManager) | Native audio engine + NSEEL VM |
-| [051-lab/EELVault](https://github.com/051-lab/EELVault) | This repository — DSP scripts + validation toolchain |
+## Source Repositories (pinned)
 
-## Target Application Builds
+| Repository | Branch | HEAD commit | Purpose |
+|------------|--------|-------------|---------|
+| [timschneeb/RootlessJamesDSP](https://github.com/timschneeb/RootlessJamesDSP) | `master` | `60d25ae` | Android app (normal + debug variants) |
+| [ThePBone/JamesDSPManager](https://github.com/ThePBone/JamesDSPManager) | `extensions` | `1b9f89dbd4b332a07724beb41d58bc2ffcb05395` | Native audio engine + NSEEL EEL2 VM |
+| [051-lab/RootlessJamesDSP-ViPER4Android-Edition](https://github.com/051-lab/RootlessJamesDSP-ViPER4Android-Edition) | (fork) | see `docs/rjdsp-builds.md` | ViPER4Android UI fork (same engine lineage) |
 
-### RootlessJamesDSP 1.6.14
+## How the pins were resolved
 
-| Field | Value | Evidence |
-|-------|-------|----------|
-| Package | `me.timschneeberger.rootlessjamesdsp` | `adb shell dumpsys package` on aa7f99bb |
-| Version code | 52 | Same |
-| Branch | `hardening/post-pr1-verification` | `docs/rjdsp-builds.md` |
-| HEAD commit | `01ca1fb` (932 commits) | Same |
-| Debug package | `me.timschneeberger.rootlessjamesdsp.rjdsp.debug` | Same RC 1.6.14-932 |
+1. `reference/rjdsp-src/` is a full clone of `timschneeb/RootlessJamesDSP`
+   at `60d25ae` (verified: `git log -1`).
+2. Its `.gitmodules` pins the JamesDSPManager submodule to
+   `app/src/main/cpp/libjamesdsp`; the checked-out gitlink SHA is
+   `1b9f89dbd4b332a07724beb41d58bc2ffcb05395` (verified:
+   `git ls-tree HEAD app/src/main/cpp/libjamesdsp`).
+3. The submodule content is vendored under
+   `reference/rjdsp-src/app/src/main/cpp/libjamesdsp/` and a copy of the
+   EEL2 sources used by the native validator lives in `native/vendor/eel2/`.
 
-### RJDSP-ViPER4Android 2.5.1
+## Native engine source paths
 
-| Field | Value | Evidence |
-|-------|-------|----------|
-| Package | `me.timschneeberger.rootlessjamesdsp.v4a` | `adb shell dumpsys package` on aa7f99bb |
-| Version code | 88 | Same |
-| Branch | `fix/crashlytics-va-list` | `docs/rjdsp-builds.md` |
-| HEAD commit | `69006c3` (86 commits) | Same |
+| Component | Path (in JamesDSPManager 1b9f89d) |
+|-----------|-------------------------------------|
+| LiveProg section splitter + load | `Main/libjamesdsp/jni/jamesdsp/jdsp/Effects/liveprogWrapper.c` |
+| NSEEL compiler | `Main/libjamesdsp/jni/jamesdsp/jdsp/Effects/eel2/nseel-compiler.c` |
+| NSEEL runtime | `Main/libjamesdsp/jni/jamesdsp/jdsp/Effects/eel2/nseel-ram.c` |
+| Bison grammar (nseelparse) | `Main/libjamesdsp/jni/jamesdsp/jdsp/Effects/eel2/y.tab.c` |
+| String runtime | `Main/libjamesdsp/jni/jamesdsp/jdsp/Effects/eel2/s_str.c` |
+| Public API | `Main/libjamesdsp/jni/jamesdsp/jdsp/Effects/eel2/ns-eel.h` |
+| Internal types (compileContext, float vars) | `Main/libjamesdsp/jni/jamesdsp/jdsp/Effects/eel2/ns-eel-int.h` |
+| JNI wrapper (setLiveprog entry) | `app/src/main/cpp/libjamesdsp-wrapper/JamesDspWrapper.cpp` |
 
-## Native Engine (JamesDSPManager / NSEEL)
+## Relevant compile definitions
 
-### Resolution Procedure
+- `NSEEL_CODE_COMPILE_FLAG_COMMONFUNCS` (=1) passed to
+  `NSEEL_code_compile_ex(vm, initCode, 0, 1)` for `@init` (allows shared
+  functions to be used by later sections).
+- `NSEEL_code_compile(vm, sampleCode, 0)` (flags 0) for `@sample`.
+- Host variables registered: `srate`, `spl0`, `spl1` via
+  `NSEEL_VM_regvar` (source: `LiveProgConstructor`/`LiveProgLoadCode`).
 
-The exact JamesDSPManager submodule commit is **not encoded in this document** because the EELVault repo does not contain the app source trees. To resolve it:
+## Numeric type (resolved from source, not inferred)
 
-```bash
-cd <RootlessJamesDSP working tree>
-git submodule status  # shows JamesDSPManager SHA
-cd app/src/main/cpp/<vendor-path>
-git log -1 --oneline  # the NSEEL/EEL_VM revision
-```
+| Layer | Type | Source |
+|-------|------|--------|
+| NSEEL VM variable | `float` (32-bit IEEE-754 single precision) | `ns-eel-int.h`: `varTable_Values` is `float **`, `nseel_createCompiledValue(compileContext*, float)` |
+| Host variable pointer | `float *` | `ns-eel.h`: `float *NSEEL_VM_regvar(...)` |
+| JamesDSP audio buffer | `float` | `liveprogWrapper.c LiveProgProcess`: `jdsp->tmpBuffer[...]` is float |
+| Cast path | `float*` -> sample -> `(float)*eel->input1`, NaN/Inf sanitized to 0 | `liveprogWrapper.c LiveProgProcess` |
 
-The EEL_VM/NSEEL source location within JamesDSPManager needs to be verified from the submodule structure. The shipped LiveProg scripts bundled with JamesDSP are available in:
+## Splitter semantics (VERIFIED_NATIVE)
 
-- `reference/jamesdsp-src/` (bundled JamesDSP effects)
-- `reference/live-prog-scripts/` (41 shipped LiveProg scripts)
+The `LiveProgStringParser` splitter is raw substring search:
 
-### Known Facts
+- `strstr(eelCode, "@init")` and `strstr(eelCode, "@sample")` — the marker
+  is found ANYWHERE (including inside comments/desc lines). Leading
+  whitespace is accepted. Trailing whitespace/comments are accepted.
+- ONLY `@init` and `@sample` are recognized. `@slider`/`@block` are NOT
+  handled by this engine version; their marker text is absorbed into the
+  surrounding recognized section and typically fails to compile.
+- Unknown markers between `@init` and `@sample` become part of the `@init`
+  body and fail with `syntax error: '@<name>'`.
+- Empty `@init` fails rc=-1; empty `@sample` fails rc=-3.
+- Duplicate `@sample`: second occurrence lands in the sample body and fails
+  with `syntax error: '@sampl'`.
 
-- Both Rootless 1.6.14 and ViPER 2.5.1 use the **same JamesDSPManager engine lineage**
-- The LiveProg wrapper is in the app source (not in JamesDSPManager) at a path like `app/src/main/cpp/libjamesdsp-wrapper/`
-- NSEEL is the EEL2 VM embedded in JamesDSPManager
-- Both apps use the same EEL2 parser, section splitter, and compile flags
-
-### Compile Definitions
-
-Rootless debug build uses debug flags. ViPER debug build uses its own suffix. Release-like variants (normal, v4a) are preview builds with release optimizations. The exact CMake/ndk-build definitions that affect EEL compilation must be extracted from the app's build files.
-
-## Shipped Script Corpus
-
-```
-reference/live-prog-scripts/     → 41 .eel files
-reference/jamesdsp-src/          → 2 .eel files (hadamVerb, hpfloat)
-dsp/                             → 6 production EELVault processors
-```
-
-## Verification Status
-
-| Claim | Status |
-|-------|--------|
-| Rootless app version | VERIFIED (aa7f99bb device) |
-| ViPER app version | VERIFIED (aa7f99bb device) |
-| Base app HEAD commit | VERIFIED (local working tree) |
-| ViPER app HEAD commit | VERIFIED (local working tree) |
-| JamesDSPManager SHA | **NEEDS RESOLUTION** (see procedure above) |
-| NSEEL/EEL_VM revision | **NEEDS RESOLUTION** (depends on submodule SHA) |
-| LiveProg wrapper path | **INFERRED** (consistent with known structure, not confirmed by file listing) |
+These behaviors are demonstrated by the 15 native proof fixtures in
+`tests/eel_conformance/native_proof/` and reproduced by
+`rjdsp-eel test-native`.

@@ -1,0 +1,77 @@
+{
+  "schema": "eelvault-airwindows-chain/1",
+  "version": "1.1.0",
+  "preset": "conservative",
+  "source": {
+    "repository": "https://github.com/airwindows/airwindows.git",
+    "commit": "a2a6f9abdcda6ac1f39d504fe9313f507fba9261",
+    "blobs": {
+      "channelx": "68d37b23c6c26483762ddf7b7a62b9c9062b9892",
+      "totape9": "ebae3c790668a8ec1d2c41e91c7268c4be160d1a",
+      "srsly3": "0f7bf2d62c1064b400513f67a34e717f45eecd72",
+      "x2buss": "f9c894cbb762b14624f060c25525a9ec4565ad87"
+    }
+  },
+  "stages": [
+    {
+      "id": "channelx",
+      "slot": 1,
+      "source": "dsp/channelx/channelx.eel",
+      "output": "01-ChannelX-Conservative.eel",
+      "parameters": {
+        "consoleType": 2,
+        "drive": 25,
+        "output": 1.0
+      }
+    },
+    {
+      "id": "totape9",
+      "slot": 2,
+      "source": "dsp/totape9/totape9.eel",
+      "output": "02-ToTape9-Conservative.eel",
+      "parameters": {
+        "input": 0.48,
+        "tilt": 0.5,
+        "shape": 0.5,
+        "flutter": 0.05,
+        "flutterSpeed": 0.5,
+        "bias": 0.5,
+        "headBump": 0.18,
+        "headFreq": 0.45,
+        "output": 0.42
+      }
+    },
+    {
+      "id": "srsly3",
+      "slot": 3,
+      "source": "dsp/srsly3/srsly3.eel",
+      "output": "03-Srsly3-Conservative.eel",
+      "parameters": {
+        "center": 0.5,
+        "space": 0.56,
+        "level": 1.0,
+        "q": 0.42,
+        "nonlin": 0.18,
+        "wet": 0.25
+      }
+    },
+    {
+      "id": "x2buss",
+      "slot": 4,
+      "source": "dsp/x2buss/x2buss.eel",
+      "output": "04-X2Buss-Conservative.eel",
+      "parameters": {
+        "high": 0.5,
+        "hmid": 0.5,
+        "lmid": 0.5,
+        "bass": 0.5,
+        "highF": 0.5,
+        "hmidF": 0.5,
+        "lmidF": 0.5,
+        "bassF": 0.5,
+        "thresh": 1.0,
+        "fader": 0.5
+      }
+    }
+  ]
+}

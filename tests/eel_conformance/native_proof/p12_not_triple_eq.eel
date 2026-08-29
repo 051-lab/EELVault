@@ -1,0 +1,5 @@
+// native: PASS
+@init
+x = 1;
+@sample
+spl0 = (spl0 !== x) ? 0.0 : spl0;

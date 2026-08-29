@@ -1,0 +1,5 @@
+// native: PASS
+  @init
+x = 0;
+  @sample
+spl0 *= 1.0;

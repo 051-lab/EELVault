@@ -1,4 +1,6 @@
 // expected: FAIL (EEL304)
+// native: PASS
+// policy: PASS (=== is valid EEL2; linter no longer emits EEL304)
 desc: Triple Equals Operator
 
 @init

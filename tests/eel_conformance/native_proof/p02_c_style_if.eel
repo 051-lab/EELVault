@@ -1,0 +1,4 @@
+// native: FAIL
+@init
+@sample
+if (spl0 > 0) spl0 = 0;

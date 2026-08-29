@@ -1,0 +1,5 @@
+// native: PASS
+@init // a comment
+x = 0;
+@sample
+spl0 *= 1.0;

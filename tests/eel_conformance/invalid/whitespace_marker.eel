@@ -1,4 +1,5 @@
-// expected: FAIL (EEL107)
+// native: PASS
+// policy: PASS
 desc: Whitespace Before Section Marker
 
   @init

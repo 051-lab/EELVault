@@ -1,0 +1,6 @@
+@init
+x = 0;
+@slider
+x = 5;
+@sample
+spl0 *= x;
