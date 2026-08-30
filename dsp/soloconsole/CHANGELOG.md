@@ -2,6 +2,11 @@
 
 All notable changes to SoloConsole.
 
+## [0.4.1] — 2026-08-30
+### Changed
+- Native portability release with comment-safe lifecycle marker handling.
+
+
 ## [0.4.0] — 2026-08-09
 ### Added
 - Console glue (auto-drive): `Glue` (`slider10`, Off/On dropdown) + `Glue Amount` (`slider11`).

@@ -9,8 +9,10 @@
  *   commit     : 1b9f89dbd4b332a07724beb41d58bc2ffcb05395
  *   source     : Main/libjamesdsp/jni/jamesdsp/jdsp/Effects/liveprogWrapper.c
  *
- * The splitter is the raw `strstr("@init")` / `strstr("@sample")` logic
- * from LiveProgStringParser (NOT a whitespace-trimmed line scanner), and
+ * The splitter discovers lifecycle markers at the start of logical lines,
+ * ignoring `//` comments so marker-like documentation cannot delimit sections.
+ * Leading whitespace and trailing line comments remain accepted, and the
+ * helper preserves the host section slicing contract.
  * the load path is LiveProgLoadCode: @init compiled with
  * NSEEL_CODE_COMPILE_FLAG_COMMONFUNCS and executed once, @sample compiled
  * with default flags, srate/spl0/spl1 registered as host variables.
@@ -84,14 +86,44 @@ static const char* checkErrorCode(int errCode)
     }
 }
 
-/* ---- exact port of LiveProgStringParser (liveprogWrapper.c) ------------ */
+/* ---- repository-native lifecycle marker discovery ---------------------- */
+static const char* find_marker(const char *code, const char *marker)
+{
+    const size_t marker_len = strlen(marker);
+    const char *line = code;
+    int in_block_comment = 0;
+    while (*line) {
+        const char *p = line;
+        while (*p == ' ' || *p == '\t') ++p;
+        if (!in_block_comment && strncmp(p, "//", 2) != 0 && strncmp(p, marker, marker_len) == 0) {
+            const char after = p[marker_len];
+            if (after == '\0' || after == ' ' || after == '\t' || after == '\r' || after == '\n' || after == '/') {
+                return p;
+            }
+        }
+        const char *end = strchr(line, '\n');
+        const char *scan = p;
+        const char *limit = end ? end : p + strlen(p);
+        while (scan < limit) {
+            if (!in_block_comment && scan[0] == '/' && scan[1] == '*') { in_block_comment = 1; ++scan; }
+            else if (in_block_comment && scan[0] == '*' && scan[1] == '/') { in_block_comment = 0; ++scan; }
+            ++scan;
+        }
+        line = end;
+        if (!line) break;
+        ++line;
+    }
+    return NULL;
+}
+
+/* ---- exact section loading contract with comment-aware discovery -------- */
 static int LiveProgStringParser(LiveProg *pg, char *eelCode)
 {
     long long strLen = (long long)strlen(eelCode);
-    const char *initSegment = strstr(eelCode, "@init");
+    const char *initSegment = find_marker(eelCode, "@init");
     if (!initSegment) return 0;
     else initSegment += 6;
-    const char *processSegment = strstr(eelCode, "@sample");
+    const char *processSegment = find_marker(eelCode, "@sample");
     if (!processSegment) return -2;
     else processSegment += 8;
     char *codeTextInit = (char*)malloc(strLen * sizeof(char));
@@ -101,7 +133,7 @@ static int LiveProgStringParser(LiveProg *pg, char *eelCode)
     int errorMsg = 1;
     if (initSegment && processSegment) {
         if (initSegment < processSegment) {
-            long long cpyLen = processSegment - initSegment - (8 + 1);
+            long long cpyLen = processSegment - initSegment - 9;
             if (cpyLen > 0) strncpy(codeTextInit, initSegment, cpyLen);
             if (processSegment - eelCode < strLen) {
                 strcpy(codeTextProcess, processSegment);
@@ -109,7 +141,7 @@ static int LiveProgStringParser(LiveProg *pg, char *eelCode)
             errorMsg = LiveProgLoadCode(pg, codeTextInit, codeTextProcess);
         } else {
             strcpy(codeTextInit, initSegment);
-            long long cpyLen = initSegment - processSegment - (6 + 1);
+            long long cpyLen = initSegment - processSegment - 7;
             if (cpyLen > 0) strncpy(codeTextProcess, processSegment, cpyLen);
             errorMsg = LiveProgLoadCode(pg, codeTextInit, codeTextProcess);
         }
@@ -214,8 +246,8 @@ int main(int argc, char **argv)
     fclose(f);
 
     /* section positions for diagnostics (raw strstr, host-exact) */
-    const char *initPtr = strstr(buf, "@init");
-    const char *samplePtr = strstr(buf, "@sample");
+    const char *initPtr = find_marker(buf, "@init");
+    const char *samplePtr = find_marker(buf, "@sample");
     long initPos = initPtr ? (long)(initPtr - buf) : -1;
     long samplePos = samplePtr ? (long)(samplePtr - buf) : -1;
 

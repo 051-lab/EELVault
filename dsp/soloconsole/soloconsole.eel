@@ -1,4 +1,4 @@
-desc: SoloConsole Drive v0.4.0
+desc: SoloConsole Drive v0.4.1
 
 // ============================================================
 // UI PARAMETERS
@@ -378,11 +378,8 @@ abs(in1) > 100 ? in1 = 0;
 
 // ============================================================
 // LIVE PARAMETER BRIDGE
-// Mirrors the @slider block for hosts whose VM never fires
-// @slider: reads the slider variables each sample and refreshes
-// targets/coefficients only when a control changes (pdc). When
-// @slider does fire, its cached values already match and this
-// block costs 9 comparisons and stays silent.
+// Reads slider variables each sample and refreshes targets only when
+// a control changes. This keeps the native @sample section portable.
 // ============================================================
 
 pdc = 0;

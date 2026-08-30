@@ -2,6 +2,11 @@
 
 All notable changes to DRAGON.
 
+## [1.0.1] — 2026-08-30
+### Changed
+- Native portability release: lifecycle handling is compatible with the Rootless @init/@sample host contract.
+
+
 ## [1.0.0] — 2026-08-16
 ### Added
 - v1.0.0 "Absolute Lab Calibration" — Nakamichi Dragon reference 3-head deck tape-path emulator for RootlessJamesDSP / JDSP4Linux.

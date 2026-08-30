@@ -1,7 +1,7 @@
 {
   "name": "stillroom",
   "displayName": "STILLROOM — Nearfield Depth",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "status": "experimental",
   "type": "spatial-ambience-depth-processor",
   "target": [
@@ -10,7 +10,8 @@
   ],
   "file": "stillroom.eel",
   "versions": {
-    "v0.1.0": "versions/v0.1.0-nearfield-depth.eel"
+    "v0.1.0": "versions/v0.1.0-nearfield-depth.eel",
+    "v0.1.1": "versions/v0.1.1-native-portability.eel"
   },
   "parameters": {
     "spacePct": 42.0,
@@ -19,9 +20,18 @@
     "tonePct": 56.0,
     "earlyReflectionTaps": 6,
     "allpassStages": 5,
-    "allpassDelaysMs": [0.65, 1.0, 1.5, 2.2, 3.2],
+    "allpassDelaysMs": [
+      0.65,
+      1.0,
+      1.5,
+      2.2,
+      3.2
+    ],
     "wetSendMax": 0.35,
-    "diffuseRatioRange": [0.25, 0.40],
+    "diffuseRatioRange": [
+      0.25,
+      0.4
+    ],
     "smoothSec": 0.015,
     "latencyMs": 0.0
   },

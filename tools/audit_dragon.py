@@ -23,9 +23,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DSP = ROOT / "dsp" / "dragon" / "dragon.eel"
-ARCHIVE = ROOT / "dsp" / "dragon" / "versions" / "v1.0.0-absolute-lab-calibration.eel"
+ARCHIVE = ROOT / "dsp" / "dragon" / "versions" / "v1.0.1-native-portability.eel"
 METADATA = ROOT / "dsp" / "dragon" / "metadata.json"
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 
 # ------------------------------------------------------------------
 # Design constants (must mirror the EEL source exactly)
@@ -543,13 +543,11 @@ def check_source(source: str) -> list[bool]:
                      if re.search(rf"(?m)^{re.escape(name)}\s*$", source)]
     results.append(require(
         "native EEL2 sections present",
-        len(section_lines) == 4, str(section_lines),
+        section_lines == ["@init", "@sample"], str(section_lines),
     ))
 
     order_ok = (source.find("drive:") < source.find("@init")
-                and source.find("@init") < source.find("@slider")
-                and source.find("@slider") < source.find("@block")
-                and source.find("@block") < source.find("@sample"))
+                and source.find("@init") < source.find("@sample"))
     results.append(require("EEL2 section order and slider-first layout", order_ok))
 
     results.append(require(
@@ -628,8 +626,8 @@ def check_source(source: str) -> list[bool]:
     ))
 
     results.append(require(
-        "CHANGELOG describes v1.0.0 Absolute Lab Calibration",
-        "1.0.0" in load_text(ROOT / "dsp" / "dragon" / "CHANGELOG.md")
+        "CHANGELOG describes the native portability release",
+        "1.0.1" in load_text(ROOT / "dsp" / "dragon" / "CHANGELOG.md")
         and "Absolute Lab Calibration" in load_text(ROOT / "dsp" / "dragon" / "CHANGELOG.md"),
     ))
     return results
@@ -658,9 +656,9 @@ def check_metadata(source: str) -> list[bool]:
         and metadata.get("hasUserControls") is True,
     ))
     results.append(require(
-        "metadata version map points at v1.0.0 archive",
-        metadata.get("versions", {}).get("v1.0.0")
-        == "versions/v1.0.0-absolute-lab-calibration.eel",
+        "metadata version map points at v1.0.1 archive",
+        metadata.get("versions", {}).get("v1.0.1")
+        == "versions/v1.0.1-native-portability.eel",
     ))
     results.append(require(
         "metadata feature list includes core DRAGON features",
@@ -761,7 +759,7 @@ def main() -> int:
 
     passed = sum(results)
     total = len(results)
-    print(f"\nDRAGON v1.0.0 audit: {passed}/{total} checks passed")
+    print(f"\nDRAGON v{VERSION} audit: {passed}/{total} checks passed")
     return 0 if passed == total else 1
 
 

@@ -2,6 +2,11 @@
 
 All notable changes to STILLROOM.
 
+## [0.1.1] — 2026-08-30
+### Changed
+- Native portability release with comment-safe lifecycle marker handling.
+
+
 ## [0.1.0] — 2026-08-14
 ### Added
 - v0.1.0 "Nearfield Depth" — compact spatial ambience processor for RootlessJamesDSP / JDSP4Linux.

@@ -2,6 +2,11 @@
 
 All notable changes to Material Memory Engine.
 
+## [0.0.2] — 2026-08-30
+### Changed
+- Native portability release with normalized source line endings.
+
+
 ## [0.0.1] — 2026-08-14
 ### Added
 - P0.1 "Matter" laboratory prototype: stereo six-mode damped two-state virtual material core.

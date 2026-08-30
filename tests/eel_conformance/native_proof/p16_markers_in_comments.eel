@@ -1,0 +1,12 @@
+// policy: PASS
+// @init is documentation, not a lifecycle marker.
+// @sample also appears here and must not delimit the script.
+desc: Marker comments are ignored
+slider1:1<0,2,1>Gain
+
+@init
+value = 1;
+
+@sample
+spl0 *= value;
+spl1 *= value;

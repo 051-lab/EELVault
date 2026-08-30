@@ -1,7 +1,7 @@
 {
   "name": "materialmemory",
   "displayName": "Material Memory Engine — P0.1 Matter",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "status": "experimental",
   "type": "stateful-virtual-material-resonator",
   "target": [
@@ -10,7 +10,8 @@
   ],
   "file": "materialmemory.eel",
   "versions": {
-    "v0.0.1": "versions/v0.0.1-p0.1-matter.eel"
+    "v0.0.1": "versions/v0.0.1-p0.1-matter.eel",
+    "v0.0.2": "versions/v0.0.2-native-portability.eel"
   },
   "parameters": {
     "excitePct": 42.0,

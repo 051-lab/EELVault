@@ -22,9 +22,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DSP = ROOT / "dsp" / "stillroom" / "stillroom.eel"
-ARCHIVE = ROOT / "dsp" / "stillroom" / "versions" / "v0.1.0-nearfield-depth.eel"
+ARCHIVE = ROOT / "dsp" / "stillroom" / "versions" / "v0.1.1-native-portability.eel"
 METADATA = ROOT / "dsp" / "stillroom" / "metadata.json"
-VERSION = "0.1.0"
+VERSION = "0.1.1"
 
 # ------------------------------------------------------------------
 # Design constants (must mirror the EEL source exactly)
@@ -515,8 +515,8 @@ def check_source(source: str) -> list[bool]:
     ))
 
     results.append(require(
-        "CHANGELOG describes v0.1.0 Nearfield Depth",
-        "0.1.0" in load_text(ROOT / "dsp" / "stillroom" / "CHANGELOG.md")
+        "CHANGELOG describes the native portability release",
+        "0.1.1" in load_text(ROOT / "dsp" / "stillroom" / "CHANGELOG.md")
         and "Nearfield" in load_text(ROOT / "dsp" / "stillroom" / "CHANGELOG.md"),
     ))
     return results
@@ -545,9 +545,9 @@ def check_metadata(source: str) -> list[bool]:
         and metadata.get("hasUserControls") is True,
     ))
     results.append(require(
-        "metadata version map points at v0.1.0 archive",
-        metadata.get("versions", {}).get("v0.1.0")
-        == "versions/v0.1.0-nearfield-depth.eel",
+        "metadata version map points at v0.1.1 archive",
+        metadata.get("versions", {}).get("v0.1.1")
+        == "versions/v0.1.1-native-portability.eel",
     ))
     results.append(require(
         "metadata feature list includes core STILLROOM features",
@@ -662,7 +662,7 @@ def main() -> int:
 
     passed = sum(results)
     total = len(results)
-    print(f"\nSTILLROOM v0.1.0 audit: {passed}/{total} checks passed")
+    print(f"\nSTILLROOM v0.1.1 audit: {passed}/{total} checks passed")
     return 0 if passed == total else 1
 
 

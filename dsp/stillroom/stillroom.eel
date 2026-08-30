@@ -332,9 +332,8 @@ pdc = 0;
 0;
 
 @sample
-// LIVE PARAMETER BRIDGE — hosts whose VM never fires @slider. Read the
-// named parameter variables each sample and refresh targets only when a
-// control actually changes (mirrors SoloConsole / MaterialMemory).
+// LIVE PARAMETER BRIDGE — read named parameter variables each sample
+// and refresh targets only when a control actually changes.
 cSpace != spacePct ? ( cSpace = spacePct; pdc = 1; );
 cDepth != depthPct ? ( cDepth = depthPct; pdc = 1; );
 cWet != wetPct ? ( cWet = wetPct; pdc = 1; );

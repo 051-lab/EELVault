@@ -268,7 +268,7 @@ def _check_leading_whitespace_markers(src: str, result: LintResult) -> None:
     """Informational note on lifecycle markers with leading whitespace (EEL107).
 
     VERIFIED_NATIVE (Gate 3, proof case p08): the liveprogWrapper.c splitter
-    finds markers via raw strstr("@init")/strstr("@sample"), so leading
+    finds markers at logical line starts while ignoring // comments, so
     whitespace is ACCEPTED and the section is still recognized. This is kept
     as an info-level STYLE note only, never an error.
     """

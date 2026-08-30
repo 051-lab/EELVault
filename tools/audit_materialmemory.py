@@ -23,9 +23,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DSP = ROOT / "dsp" / "materialmemory" / "materialmemory.eel"
-ARCHIVE = ROOT / "dsp" / "materialmemory" / "versions" / "v0.0.1-p0.1-matter.eel"
+ARCHIVE = ROOT / "dsp" / "materialmemory" / "versions" / "v0.0.2-native-portability.eel"
 METADATA = ROOT / "dsp" / "materialmemory" / "metadata.json"
-VERSION = "0.0.1"
+VERSION = "0.0.2"
 
 # ------------------------------------------------------------------
 # Design constants (must mirror the EEL source exactly)
@@ -686,8 +686,8 @@ def check_metadata(source: str) -> list[bool]:
         and metadata.get("hasUserControls") is True,
     ))
     results.append(require(
-        "metadata version map points at the P0.1 archive",
-        versions.get("v0.0.1") == "versions/v0.0.1-p0.1-matter.eel",
+        "metadata version map points at the native portability archive",
+        versions.get("v0.0.2") == "versions/v0.0.2-native-portability.eel",
     ))
     results.append(require(
         "metadata feature list matches P0.1 scope",
@@ -885,7 +885,7 @@ def main() -> int:
 
     passed = sum(results)
     total = len(results)
-    print(f"\nMaterial Memory Engine P0.1 audit: {passed}/{total} checks passed")
+    print(f"\nMaterial Memory Engine P0.0.2 audit: {passed}/{total} checks passed")
     return 0 if passed == total else 1
 
 

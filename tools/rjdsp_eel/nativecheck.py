@@ -136,8 +136,8 @@ def run_native(path: str | Path) -> NativeCheckResult:
             sect = data.get("sections", {}).get("init" if rc == -1 else "sample", {})
             char_start = sect.get("char_start", -1)
             if char_start >= 0:
-                # section body starts 6 (init) / 8 (sample) chars after marker
-                skip = 6 if rc == -1 else 8
+                # section body starts immediately after the marker text.
+                skip = 5 if rc == -1 else 7
                 body_offset = char_start + skip
                 orig_line = _count_newlines_before(source, body_offset) + (nseel_line - 1)
                 diags.append(

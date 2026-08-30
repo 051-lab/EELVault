@@ -16,9 +16,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DSP = ROOT / "dsp" / "soloconsole" / "soloconsole.eel"
-ARCHIVE = ROOT / "dsp" / "soloconsole" / "versions" / "v0.4.0-auto-glue.eel"
+ARCHIVE = ROOT / "dsp" / "soloconsole" / "versions" / "v0.4.1-native-portability.eel"
 METADATA = ROOT / "dsp" / "soloconsole" / "metadata.json"
-VERSION = "0.4.0"
+VERSION = "0.4.1"
 
 CRUSH_BITS_MIN = 3
 CRUSH_BITS_MAX = 11
@@ -469,7 +469,7 @@ def main() -> int:
     features = metadata.get("features", [])
     metadata_ok = (
         metadata.get("version") == VERSION
-        and versions.get("v0.4.0") == "versions/v0.4.0-auto-glue.eel"
+        and versions.get("v0.4.1") == "versions/v0.4.1-native-portability.eel"
         and metadata.get("latencySamples2x") == 15
         and params.get("dcBlockHz") == 5.0
         and params.get("satMode") == 0
