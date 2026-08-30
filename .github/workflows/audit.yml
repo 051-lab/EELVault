@@ -30,5 +30,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Install package
+        run: python -m pip install -e .
+      - name: Build native validator
+        run: bash native/build_gcc.sh
       - name: Airwindows chain reference audit (48 kHz)
-        run: python3 tools/audit_airwindows_chain.py --all --sample-rate 48000 --frames 4096 --report build/airwindows-reference-48k.json
+        env:
+          RJDSP_EEL_NATIVE_BIN: ${{ github.workspace }}/native/build/eel_check
+        run: python tools/audit_airwindows_chain.py --all --sample-rate 48000 --frames 4096 --report build/airwindows-reference-48k.json
