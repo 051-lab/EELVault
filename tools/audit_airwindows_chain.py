@@ -44,13 +44,34 @@ def git_blob_id(path: Path) -> str:
 
 
 def _build(name: str) -> Path:
-    proc = subprocess.run(
-        ["cmd", "/d", "/c", str(REFERENCE / "build_msvc.bat"), name],
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
-        timeout=120,
-    )
+    if sys.platform == "win32":
+        proc = subprocess.run(
+            ["cmd", "/d", "/c", str(REFERENCE / "build_msvc.bat"), name],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            timeout=120,
+        )
+    else:
+        # Linux/CI: build the same pinned sources with g++ instead of MSVC.
+        define = {"channelx": "REF_CHANNELX", "totape9": "REF_TOTAPE9",
+                  "srsly3": "REF_SRSLY3", "x2buss": "REF_X2BUSS"}[name]
+        vendor = REFERENCE / "vendor" / name
+        REFERENCE_BUILD.mkdir(parents=True, exist_ok=True)
+        executable = REFERENCE_BUILD / f"{name}.exe"
+        proc = subprocess.run(
+            [
+                "g++", "-O2", "-std=c++14", "-D_USE_MATH_DEFINES", f"-D{define}",
+                "-I", str(REFERENCE), "-I", str(vendor),
+                str(REFERENCE / "render_reference.cpp"),
+                str(vendor / f"{name}.cpp"), str(vendor / f"{name}Proc.cpp"),
+                "-o", str(executable),
+            ],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            timeout=120,
+        )
     if proc.returncode:
         raise RuntimeError(proc.stdout + proc.stderr)
     return REFERENCE_BUILD / f"{name}.exe"
