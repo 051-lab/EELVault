@@ -10,6 +10,14 @@ python tools/build_airwindows_chain.py --preset conservative --out "$env:USERPRO
 
 The builder changes only control declarations and matching initialization assignments. It then lints and compiles every generated script before creating the ZIP.
 
+## S10 / low-power build
+
+```powershell
+python tools/build_airwindows_chain.py --manifest dsp/airwindows-listening-box/chain-s10.json --out "$env:USERPROFILE\Downloads\Airwindows_Listening_Box_S10_Low_Power.zip"
+```
+
+This separate build keeps the same four stages, controls, conservative defaults, and processing equations. It checks controls every 32 samples instead of every sample and removes repeated calculations from the hot path. At 48 kHz, control changes can take up to 0.67 ms to apply.
+
 ## Conservative preset
 
 | Stage | Settings |

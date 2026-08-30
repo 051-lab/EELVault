@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import math
 import re
 import subprocess
 import sys
@@ -8,11 +9,15 @@ import tempfile
 import zipfile
 from pathlib import Path
 
+from tools.build_airwindows_chain import apply_defaults
+from tools.rjdsp_eel.native_runtime import _render
+
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILDER = ROOT / "tools" / "build_airwindows_chain.py"
 AUDITOR = ROOT / "tools" / "audit_airwindows_chain.py"
 CHAIN_MANIFEST = ROOT / "dsp" / "airwindows-listening-box" / "chain.json"
+S10_CHAIN_MANIFEST = ROOT / "dsp" / "airwindows-listening-box" / "chain-s10.json"
 FROZEN_RELEASE = ROOT / "releases" / "v1.1.0"
 CANONICAL_SCRIPTS = [
     ROOT / "dsp" / "channelx" / "channelx.eel",
@@ -142,6 +147,57 @@ def test_repository_manifest_builds_the_locked_four_stage_order() -> None:
             assert "flutter:0.05<" in totape9 and "headBump:0.18<" in totape9
             assert "space:0.56<" in srsly3 and "wet:0.25<" in srsly3
             assert "thresh:1.0<" in x2buss and "fader:0.5<" in x2buss
+
+
+def test_s10_bundle_compiles_and_matches_the_conservative_chain() -> None:
+    """Catch missing low-power stages, packaging mistakes, or audible DSP drift."""
+    signal = [
+        (
+            0.25 * math.sin(2.0 * math.pi * 1000.0 * i / 48000),
+            0.125 * math.sin(2.0 * math.pi * 317.0 * i / 48000),
+        )
+        for i in range(1024)
+    ]
+    with tempfile.TemporaryDirectory() as td:
+        work = Path(td)
+        output = work / "s10.zip"
+        proc = subprocess.run(
+            [sys.executable, str(BUILDER), "--manifest", str(S10_CHAIN_MANIFEST), "--out", str(output)],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+        )
+        assert proc.returncode == 0, proc.stdout + proc.stderr
+
+        manifest = json.loads(S10_CHAIN_MANIFEST.read_text(encoding="utf-8"))
+        with zipfile.ZipFile(output) as archive:
+            names = [name for name in archive.namelist() if name.endswith(".eel")]
+            assert names == [stage["output"] for stage in manifest["stages"]]
+            for stage in manifest["stages"]:
+                optimized = work / stage["output"]
+                optimized.write_bytes(archive.read(stage["output"]))
+                canonical = work / f"canonical-{stage['id']}.eel"
+                canonical.write_text(
+                    apply_defaults(
+                        (ROOT / stage["canonical"]).read_text(encoding="utf-8"),
+                        stage["parameters"],
+                    ),
+                    encoding="utf-8",
+                )
+                expected = _render(canonical, 48000, signal)
+                actual = _render(optimized, 48000, signal)
+                assert expected.compile_ok, expected.error
+                assert actual.compile_ok, actual.error
+                residual = [
+                    a - b
+                    for expected_channel, actual_channel in (
+                        (expected.left, actual.left),
+                        (expected.right, actual.right),
+                    )
+                    for a, b in zip(actual_channel, expected_channel)
+                ]
+                rms = math.sqrt(sum(value * value for value in residual) / len(residual))
+                assert rms <= 1e-7, f"{stage['id']} RMS residual: {rms}"
 
 
 def test_frozen_v1_1_0_release_matches_the_builder() -> None:
