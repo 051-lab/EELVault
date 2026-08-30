@@ -21,3 +21,14 @@ jobs:
           python-version: '3.12'
       - name: Run ${{ matrix.package }} audit
         run: python3 tools/audit_${{ matrix.package }}.py
+
+  airwindows:
+    name: airwindows-chain-reference
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Airwindows chain reference audit (48 kHz)
+        run: python3 tools/audit_airwindows_chain.py --all --sample-rate 48000 --frames 4096 --report build/airwindows-reference-48k.json
