@@ -54,8 +54,8 @@ def _build(name: str) -> Path:
         )
     else:
         # Linux/CI: build the same pinned sources with g++ instead of MSVC.
-        define = {"channelx": "REF_CHANNELX", "totape9": "REF_TOTAPE9",
-                  "srsly3": "REF_SRSLY3", "x2buss": "REF_X2BUSS"}[name]
+        define = {"ChannelX": "REF_CHANNELX", "ToTape9": "REF_TOTAPE9",
+                  "Srsly3": "REF_SRSLY3", "X2Buss": "REF_X2BUSS"}[name]
         vendor = REFERENCE / "vendor" / name
         REFERENCE_BUILD.mkdir(parents=True, exist_ok=True)
         executable = REFERENCE_BUILD / f"{name}.exe"
