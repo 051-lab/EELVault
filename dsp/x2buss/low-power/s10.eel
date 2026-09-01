@@ -207,10 +207,12 @@ inputSampleR = (bassR * bassGain) + (lowmidR * lowmidGain) + (highmidR * highmid
 
 // Current stepped Bezier Dynamics2.
 bezCThresh > 0.0 ? (
-bezCThresh > 0.0 ? ( inputSampleL *= ((bezCThresh * 0.5) + 1.0); inputSampleR *= ((bezCThresh * 0.5) + 1.0); );
+dynamicsInputGain = (bezCThresh * 0.5) + 1.0;
+inputSampleL *= dynamicsInputGain; inputSampleR *= dynamicsInputGain;
+absInputL = abs(inputSampleL); absInputR = abs(inputSampleR);
 bezCompF[bez_cycle] += bezRez;
-bezCompF[bez_SampL] += abs(inputSampleL) * bezRez; bezCompF[bez_SampR] += abs(inputSampleR) * bezRez;
-bezMaxF = max(bezMaxF, max(abs(inputSampleL), abs(inputSampleR)));
+bezCompF[bez_SampL] += absInputL * bezRez; bezCompF[bez_SampR] += absInputR * bezRez;
+bezMaxF = max(bezMaxF, max(absInputL, absInputR));
 bezCompF[bez_cycle] > bezTrim ? (
     bezCompF[bez_cycle] = 0.0;
     bezCompF[bez_CL] = bezCompF[bez_BL]; bezCompF[bez_BL] = bezCompF[bez_AL]; bezCompF[bez_AL] = bezCompF[bez_SampL]; bezCompF[bez_SampL] = 0.0;
@@ -218,24 +220,26 @@ bezCompF[bez_cycle] > bezTrim ? (
     bezMaxF = 0.0;
 );
 bezCompS[bez_cycle] += sloRez;
-bezCompS[bez_SampL] += abs(inputSampleL) * sloRez; bezCompS[bez_SampR] += abs(inputSampleR) * sloRez;
+bezCompS[bez_SampL] += absInputL * sloRez; bezCompS[bez_SampR] += absInputR * sloRez;
 bezCompS[bez_cycle] > sloTrim ? (
     bezCompS[bez_cycle] = 0.0;
     bezCompS[bez_CL] = bezCompS[bez_BL]; bezCompS[bez_BL] = bezCompS[bez_AL]; bezCompS[bez_AL] = bezCompS[bez_SampL]; bezCompS[bez_SampL] = 0.0;
     bezCompS[bez_CR] = bezCompS[bez_BR]; bezCompS[bez_BR] = bezCompS[bez_AR]; bezCompS[bez_AR] = bezCompS[bez_SampR]; bezCompS[bez_SampR] = 0.0;
 );
 X = bezCompF[bez_cycle];
-CBAFL = (bezCompF[bez_BL] + (bezCompF[bez_CL] * (1.0-X) * (1.0-X)) + (bezCompF[bez_BL] * 2.0 * (1.0-X) * X) + (bezCompF[bez_AL] * X * X)) * 0.5;
-CBAFR = (bezCompF[bez_BR] + (bezCompF[bez_CR] * (1.0-X) * (1.0-X)) + (bezCompF[bez_BR] * 2.0 * (1.0-X) * X) + (bezCompF[bez_AR] * X * X)) * 0.5;
+invX = 1.0 - X; weightC = invX * invX; weightB = 2.0 * invX * X; weightA = X * X;
+CBAFL = (bezCompF[bez_BL] + (bezCompF[bez_CL] * weightC) + (bezCompF[bez_BL] * weightB) + (bezCompF[bez_AL] * weightA)) * 0.5;
+CBAFR = (bezCompF[bez_BR] + (bezCompF[bez_CR] * weightC) + (bezCompF[bez_BR] * weightB) + (bezCompF[bez_AR] * weightA)) * 0.5;
 X = bezCompS[bez_cycle];
-CBASL = (bezCompS[bez_BL] + (bezCompS[bez_CL] * (1.0-X) * (1.0-X)) + (bezCompS[bez_BL] * 2.0 * (1.0-X) * X) + (bezCompS[bez_AL] * X * X)) * 0.5;
-CBASR = (bezCompS[bez_BR] + (bezCompS[bez_CR] * (1.0-X) * (1.0-X)) + (bezCompS[bez_BR] * 2.0 * (1.0-X) * X) + (bezCompS[bez_AR] * X * X)) * 0.5;
+invX = 1.0 - X; weightC = invX * invX; weightB = 2.0 * invX * X; weightA = X * X;
+CBASL = (bezCompS[bez_BL] + (bezCompS[bez_CL] * weightC) + (bezCompS[bez_BL] * weightB) + (bezCompS[bez_AL] * weightA)) * 0.5;
+CBASR = (bezCompS[bez_BR] + (bezCompS[bez_CR] * weightC) + (bezCompS[bez_BR] * weightB) + (bezCompS[bez_AR] * weightA)) * 0.5;
 CBAMax = max(CBASL, CBAFL); CBAMax > 0.0 ? CBAMax = 1.0 / CBAMax;
 CBAFade = ((CBASL * -CBAMax) + (CBAFL * CBAMax) + 1.0) * 0.5;
-bezCThresh > 0.0 ? inputSampleL *= 1.0 - min(((CBASL * (1.0-CBAFade)) + (CBAFL * CBAFade)) * bezCThresh, 1.0);
+inputSampleL *= 1.0 - min(((CBASL * (1.0-CBAFade)) + (CBAFL * CBAFade)) * bezCThresh, 1.0);
 CBAMax = max(CBASR, CBAFR); CBAMax > 0.0 ? CBAMax = 1.0 / CBAMax;
 CBAFade = ((CBASR * -CBAMax) + (CBAFR * CBAMax) + 1.0) * 0.5;
-bezCThresh > 0.0 ? inputSampleR *= 1.0 - min(((CBASR * (1.0-CBAFade)) + (CBAFR * CBAFade)) * bezCThresh, 1.0);
+inputSampleR *= 1.0 - min(((CBASR * (1.0-CBAFade)) + (CBAFR * CBAFade)) * bezCThresh, 1.0);
 );
 
 gain != 1.0 ? ( inputSampleL *= gain; inputSampleR *= gain; );

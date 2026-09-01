@@ -200,6 +200,14 @@ def test_s10_bundle_compiles_and_matches_the_conservative_chain() -> None:
                 assert rms <= 1e-7, f"{stage['id']} RMS residual: {rms}"
 
 
+def test_x2buss_s10_caches_dynamics_basis_terms() -> None:
+    """Catch repeated per-channel Bezier math in the X2Buss hot path."""
+    source = (ROOT / "dsp" / "x2buss" / "low-power" / "s10.eel").read_text(encoding="utf-8")
+
+    assert source.count("invX = 1.0 - X;") == 2
+    assert source.count("bezCThresh > 0.0 ?") == 1
+
+
 def test_frozen_v1_1_0_release_matches_the_builder() -> None:
     """Catch a frozen release that is missing files or differs from its sources."""
     with tempfile.TemporaryDirectory() as td:
