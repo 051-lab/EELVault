@@ -2,6 +2,12 @@
 
 All notable changes to DRAGON.
 
+## [1.0.2] — 2026-11-06
+
+- Use the shared runtime's four sections: control target assignments in `@slider`, block smoothing/filter updates in `@block`, and per-frame DSP in `@sample`.
+- Preserve init defaults, control names, signal chain and original1.0.1 archive. This revision requires a host implementing all four sections; use1.0.1 on historical two-section hosts.
+- Qualification: Windows owned-runtime parameter sweep; physical listening remains a separate gate.
+
 ## [1.0.1] — 2026-08-30
 ### Changed
 - Native portability release: lifecycle handling is compatible with the Rootless @init/@sample host contract.

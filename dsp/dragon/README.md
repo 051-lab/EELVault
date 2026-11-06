@@ -122,3 +122,13 @@ The definitive version is always available as `dragon.eel` in this directory.
 - *Designing Audio Effect Plug-Ins in C++* — Will Pirkle (envelope followers, waveshaping, filter stability)
 - *The Audio Programming Book* — Richard Boulanger & Victor Lazzarini (delay lines, circular buffers)
 - *Principles and Applications of Spatial Hearing* — Masayuki Morimoto (uncorrelated noise, ITD/ILD)
+
+### Shared runtime four-section variant (1.0.2)
+
+`dragon.eel` now uses `@init`, `@slider`, `@block` and `@sample`. Control
+updates require the shared runtime's accepted-parameter path. Block smoothing
+runs once per block. Original two-section1.0.1 remains byte-identical under
+`versions/`; the shared runtime reports reload-required for its live controls.
+Keep that version for historical hosts that do not implement four sections.
+Windows native signal tests qualify control responses; device listening and
+release promotion are separate.

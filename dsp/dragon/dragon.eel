@@ -147,11 +147,12 @@ route_srate = srate; update_rate_coeffs();
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-@sample
-// Native Rootless recognizes only @init and @sample. Keep the former
-// slider/block work in the sample bridge so parameter changes remain live.
+@slider
+// Shared four-section runtime: apply accepted controls outside the sample loop.
 t_drive = drive; t_bias = bias; t_comp = comp; t_wf = wflutter;
 t_bump = bump; t_roll = rolloff; t_hiss = hiss; t_trim = trim;
+
+@block
 srate != route_srate ? ( route_srate = srate; update_rate_coeffs(); );
 block_a = 1 - exp(-samplesblock/(0.025*srate));
 bump_s += (t_bump - bump_s)*block_a; roll_s += (t_roll - roll_s)*block_a;
@@ -161,6 +162,7 @@ abs(bump_s - bump_last) > 0.001 ? (
 abs(roll_s - roll_last) > 0.001 ? (
   rbj_hishelf(14000, -roll_s, 0.8); hf_b0 = cb0; hf_b1 = cb1; hf_b2 = cb2; hf_a1 = ca1; hf_a2 = ca2; roll_last = roll_s;
 );
+@sample
 // ============================================================================
 // LINKED PASS — once per frame, before per-channel processing
 // ============================================================================

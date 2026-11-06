@@ -1,7 +1,7 @@
 {
   "name": "dragon",
   "displayName": "DRAGON — Reference Cassette Deck Emulator",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "status": "experimental",
   "type": "reference-cassette-deck-emulation",
   "target": [
@@ -11,7 +11,8 @@
   "file": "dragon.eel",
   "versions": {
     "v1.0.0": "versions/v1.0.0-absolute-lab-calibration.eel",
-    "v1.0.1": "versions/v1.0.1-native-portability.eel"
+    "v1.0.1": "versions/v1.0.1-native-portability.eel",
+    "v1.0.2": "versions/v1.0.2-shared-four-section.eel"
   },
   "parameters": {
     "driveDb": 3.0,
