@@ -1,0 +1,109 @@
+desc: Mix Reference
+// Monitoring only. Make mix changes in the DAW and use Flat to verify them.
+//tags: monitoring, mix translation, console, mono
+
+monitorMode:0<0,2,1{Flat,Console,Small Speaker}>Monitor Mode
+consoleAmount:60<0,100,1>Console Amount (%)
+consoleTrim:0<-6,3,0.1>Console Match Trim (dB)
+speakerTrim:0<-6,3,0.1>Small Speaker Match Trim (dB)
+
+@init
+monitorMode = 0;
+consoleAmount = 60;
+consoleTrim = 0;
+speakerTrim = 0;
+
+function update_rate()
+(
+    currentRate = srate;
+    filterRate = max(8000, currentRate);
+    smooth = 1 - exp(-1 / (0.012 * filterRate));
+    consolePole = 1 - exp(-2 * $pi * 2800 / filterRate);
+    speakerHighpassPole = 1 - exp(-2 * $pi * 200 / filterRate);
+    speakerLowpassPole = 1 - exp(-2 * $pi * 4700 / filterRate);
+);
+
+function update_controls()
+(
+    mode = floor(monitorMode + 0.5);
+    consoleTarget = mode == 1;
+    speakerTarget = mode == 2;
+    amountTarget = max(0, min(100, consoleAmount)) * 0.01;
+    consoleGainTarget = pow(10, max(-6, min(3, consoleTrim)) * 0.05);
+    speakerGainTarget = pow(10, max(-6, min(3, speakerTrim)) * 0.05);
+);
+
+function glide(value target)
+(
+    value += smooth * (target - value);
+    // Snap to the endpoint once close enough so Flat fully passes through.
+    abs(value - target) < 0.00025 ? target : value;
+);
+
+function filter_step(value target pole)
+(
+    value += pole * (target - value);
+    abs(value) < 0.00000000000000000001 ? 0 : value;
+);
+
+function console_curve(input low)
+local(shaped)
+(
+    // Broad, gentle high-frequency reduction and a level-dependent soft bend.
+    shaped = input + 0.18 * amount * (low - input);
+    shaped / (1 + 0.22 * amount * shaped * shaped);
+);
+
+function monitor_bound(input)
+(
+    max(-1, min(1, input));
+);
+
+update_rate();
+update_controls();
+consoleWeight = 0;
+speakerWeight = 0;
+amount = amountTarget;
+consoleGain = consoleGainTarget;
+speakerGain = speakerGainTarget;
+consoleLowL = consoleLowR = 0;
+speakerLow1 = speakerLow2 = speakerHigh1 = speakerHigh2 = 0;
+
+@slider
+update_controls();
+
+@block
+srate != currentRate ? update_rate();
+
+@sample
+dryL = spl0;
+dryR = spl1;
+
+consoleWeight = glide(consoleWeight, consoleTarget);
+speakerWeight = glide(speakerWeight, speakerTarget);
+amount = glide(amount, amountTarget);
+consoleGain = glide(consoleGain, consoleGainTarget);
+speakerGain = glide(speakerGain, speakerGainTarget);
+
+// Keep both monitor paths ready so a mode change can crossfade smoothly.
+consoleLowL = filter_step(consoleLowL, dryL, consolePole);
+consoleLowR = filter_step(consoleLowR, dryR, consolePole);
+consoleL = monitor_bound(consoleGain * console_curve(dryL, consoleLowL));
+consoleR = monitor_bound(consoleGain * console_curve(dryR, consoleLowR));
+
+mono = dryL * 0.5 + dryR * 0.5;
+speakerLow1 = filter_step(speakerLow1, mono, speakerHighpassPole);
+high1 = mono - speakerLow1;
+speakerLow2 = filter_step(speakerLow2, high1, speakerHighpassPole);
+high2 = high1 - speakerLow2;
+speakerHigh1 = filter_step(speakerHigh1, high2, speakerLowpassPole);
+speakerHigh2 = filter_step(speakerHigh2, speakerHigh1, speakerLowpassPole);
+smallSpeaker = monitor_bound(speakerGain * speakerHigh2);
+
+consoleWeight + speakerWeight > 0 ? (
+    // Independent glide snapping can round the two weights slightly above one.
+    smallSpeakerWeight = min(speakerWeight, 1 - consoleWeight);
+    flatWeight = 1 - consoleWeight - smallSpeakerWeight;
+    spl0 = flatWeight * dryL + consoleWeight * consoleL + smallSpeakerWeight * smallSpeaker;
+    spl1 = flatWeight * dryR + consoleWeight * consoleR + smallSpeakerWeight * smallSpeaker;
+);

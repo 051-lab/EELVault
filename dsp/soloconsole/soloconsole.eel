@@ -363,6 +363,10 @@ os_active != prev_os ? (
 );
 0;
 
+@slider
+// Accept LiveProg host control writes. The existing sample code applies the values.
+0;
+
 @sample
 // ============================================================
 // DENORMAL + NON-FINITE PROTECTION

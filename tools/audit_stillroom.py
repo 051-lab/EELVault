@@ -381,11 +381,11 @@ def check_source(source: str) -> list[bool]:
 
     param_names = [m.group(1) for m in re.finditer(
         r"(?m)^(spacePct|depthPct|wetPct|tonePct):[-+\d.]+<", source)]
-    section_lines = [name for name in ("@init", "@sample")
+    section_lines = [name for name in ("@init", "@slider", "@block", "@sample")
                      if re.search(rf"(?m)^{re.escape(name)}\s*$", source)]
     results.append(require(
-        "native EEL2 sections (@init/@sample) and four sequential named parameters",
-        section_lines == ["@init", "@sample"]
+        "native EEL2 sections (@init/@slider/@sample) and four sequential named parameters",
+        section_lines == ["@init", "@slider", "@sample"]
         and param_names == ["spacePct", "depthPct", "wetPct", "tonePct"],
         f"params={param_names} sections={section_lines}",
     ))

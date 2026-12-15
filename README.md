@@ -14,6 +14,7 @@ Each script in this collection is designed, tested, and documented as a complete
 | 4 | [DRAGON](dsp/dragon/) | Reference Cassette Deck Emulator | Experimental |
 | 5 | [MaterialMemory](dsp/materialmemory/) | Virtual Material Resonator | Experimental |
 | 6 | [ChannelX](dsp/channelx/) | Airwindows Console Saturation | Experimental |
+| 7 | [Listening Tone](dsp/listening-tone/) | Stereo Bass and Clarity | Experimental |
 
 ## How to Use
 

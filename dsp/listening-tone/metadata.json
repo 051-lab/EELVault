@@ -1,0 +1,22 @@
+{
+  "name": "listening-tone",
+  "displayName": "Listening Tone - Bass and Clarity",
+  "version": "0.1.0",
+  "status": "experimental",
+  "type": "stereo-listening-tone",
+  "target": ["rootless-jamesdsp", "jdsp4linux"],
+  "file": "listening-tone.eel",
+  "versions": {"v0.1.0": "versions/v0.1.0-listening-tone.eel"},
+  "parameters": {
+    "bassAmount": 20,
+    "bassCharacter": 0,
+    "clarityAmount": 15,
+    "outputDb": -6,
+    "bypassFx": 0
+  },
+  "features": ["bass-character", "clarity-shaping", "stereo-linked-rms-matching", "trimmed-bypass", "sample-ceiling"],
+  "hasUserControls": true,
+  "created": "2026-10-20",
+  "author": "Osiris / EELVault",
+  "license": "MIT"
+}

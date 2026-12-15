@@ -83,6 +83,10 @@ cachedRate = cachedHigh = cachedHmid = cachedLmid = cachedBass = -1;
 cachedHighF = cachedHmidF = cachedLmidF = cachedBassF = -1;
 cachedThresh = cachedFader = -1;
 
+@slider
+// Accept LiveProg host control writes. The existing sample code applies the values.
+0;
+
 @sample
 (srate != cachedRate || high != cachedHigh || hmid != cachedHmid || lmid != cachedLmid || bass != cachedBass || highF != cachedHighF || hmidF != cachedHmidF || lmidF != cachedLmidF || bassF != cachedBassF || thresh != cachedThresh || fader != cachedFader) ? (
 cachedRate = srate; cachedHigh = high; cachedHmid = hmid; cachedLmid = lmid; cachedBass = bass;

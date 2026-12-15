@@ -147,6 +147,10 @@ route_srate = srate; update_rate_coeffs();
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
+@slider
+// Accept LiveProg host control writes. The existing sample code applies the values.
+0;
+
 @sample
 // Native Rootless recognizes only @init and @sample. Keep the former
 // slider/block work in the sample bridge so parameter changes remain live.

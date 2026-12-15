@@ -89,6 +89,10 @@ while (fpdR < 16386) (
 );
 cachedRate = cachedConsoleType = cachedDrive = cachedOutput = -1;
 
+@slider
+// Accept LiveProg host control writes. The existing sample code applies the values.
+0;
+
 @sample
 // -----------------------------------------------------------------------------
 // Parameter mapping: identical behavior to A/B/C in ChannelX.

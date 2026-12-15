@@ -93,6 +93,10 @@ while (fpdL < 16386) ( fpdL = floor(rand(2147483647)); );
 fpdR = 1;
 while (fpdR < 16386) ( fpdR = floor(rand(2147483647)); );
 
+@slider
+// Accept LiveProg host control writes. The existing sample code applies the values.
+0;
+
 @sample
 paramChanged = input != cachedInput || tilt != cachedTilt || shape != cachedShape || flutter != cachedFlutter || flutterSpeed != cachedFlutterSpeed || bias != cachedBias || headBump != cachedHeadBump || headFreq != cachedHeadFreq || output != cachedOutput || srate != cachedRate;
 paramChanged ? (

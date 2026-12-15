@@ -433,8 +433,8 @@ def check_source(source: str) -> list[bool]:
     section_lines = [name for name in ("@init", "@slider", "@block", "@sample")
                      if re.search(rf"(?m)^{re.escape(name)}\s*$", source)]
     results.append(require(
-        "native EEL2 sections (@init/@sample) and four sequential sliders",
-        section_lines == ["@init", "@sample"] and slider_numbers == [1, 2, 3, 4],
+        "native EEL2 sections (@init/@slider/@sample) and four sequential sliders",
+        section_lines == ["@init", "@slider", "@sample"] and slider_numbers == [1, 2, 3, 4],
         f"sliders={slider_numbers} sections={section_lines}",
     ))
 

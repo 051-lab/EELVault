@@ -86,6 +86,10 @@ while (fpdR < 16386) (
     fpdR = floor(rand(2147483647));
 );
 
+@slider
+// Accept LiveProg host control writes. The existing sample code applies the values.
+0;
+
 @sample
 controlCountdown -= 1;
 controlCountdown <= 0 ? (

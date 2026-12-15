@@ -1,0 +1,114 @@
+desc: Listening Tone - Bass and Clarity
+// Original tonal processor inspired by SPL Vitalizer control concepts.
+// shortcut: no measured hardware reference, use reference sweeps before claiming emulation.
+//tags: listening bass clarity stereo
+//author: Osiris / EELVault
+
+bassAmount:20<0,100,1>Bass Amount (%)
+bassCharacter:0<-100,100,1>Bass Character (Soft to Tight)
+clarityAmount:15<0,100,1>Clarity (%)
+outputDb:-6<-18,0,0.1>Output Trim (dB)
+bypassFx:0<0,1,1{Process,Bypass}>Compare
+
+@init
+bassAmount = 20;
+bassCharacter = 0;
+clarityAmount = 15;
+outputDb = -6;
+bypassFx = 0;
+
+function bounded(v fallback lo hi)
+(
+    v !== v ? fallback : max(lo, min(hi, v));
+);
+
+function approach(v target)
+(
+    v += smooth * (target - v);
+    // Float32 smoothing can stall just short of bypass or a control endpoint.
+    abs(v - target) < 0.00025 ? target : v;
+);
+
+function update_controls()
+(
+    bassTarget = bounded(bassAmount, 20, 0, 100) * 0.01;
+    characterTarget = bounded(bassCharacter, 0, -100, 100) * 0.01;
+    clarityTarget = bounded(clarityAmount, 15, 0, 100) * 0.01;
+    outputTarget = pow(10, bounded(outputDb, -6, -18, 0) * 0.05);
+    bypassTarget = bounded(bypassFx, 0, 0, 1);
+);
+
+function tone(x bass character clarity)
+local(soft tight bassSignal highSignal)
+(
+    this.low80 += pole80 * (x - this.low80);
+    this.low140 += pole140 * (x - this.low140);
+    this.low350 += pole350 * (x - this.low350);
+    this.low3500 += pole3500 * (x - this.low3500);
+    soft = (1 - character) * 0.5;
+    tight = 1 - soft;
+    bassSignal = soft * 0.5 * this.low80
+               + tight * 0.65 * (this.low140 - 0.65 * this.low350);
+    highSignal = 0.35 * (x - this.low3500)
+               - 0.1 * (this.low3500 - this.low350);
+    x + bass * bassSignal + clarity * highSignal;
+);
+
+rate = bounded(srate, 48000, 8000, 192000);
+// rjdsp-eel: ignore-divisor rate -- clamped to 8000..192000 above.
+pole80 = 1 - exp(-2 * $pi * 80 / rate);
+pole140 = 1 - exp(-2 * $pi * 140 / rate);
+pole350 = 1 - exp(-2 * $pi * 350 / rate);
+pole3500 = 1 - exp(-2 * $pi * 3500 / rate);
+smooth = 1 - exp(-50 / rate);
+energySmooth = 1 - exp(-2 / rate);
+matchSmooth = 1 - exp(-10 / rate);
+left.low80 = left.low140 = left.low350 = left.low3500 = 0;
+right.low80 = right.low140 = right.low350 = right.low3500 = 0;
+update_controls();
+bassCurrent = bassTarget;
+characterCurrent = characterTarget;
+clarityCurrent = clarityTarget;
+outputCurrent = outputTarget;
+bypassCurrent = bypassTarget;
+dryEnergy = wetEnergy = 0;
+matchGain = 1;
+controlTick = 0;
+guardSign = 1;
+
+@slider
+// Accept LiveProg host control writes. The existing sample code applies the values.
+0;
+
+@sample
+controlTick === 0 ? update_controls();
+controlTick = (controlTick + 1) & 31;
+bassCurrent = approach(bassCurrent, bassTarget);
+characterCurrent = approach(characterCurrent, characterTarget);
+clarityCurrent = approach(clarityCurrent, clarityTarget);
+outputCurrent = approach(outputCurrent, outputTarget);
+bypassCurrent = approach(bypassCurrent, bypassTarget);
+
+dryL = spl0;
+dryR = spl1;
+(dryL !== dryL || abs(dryL) > 100) ? dryL = 0;
+(dryR !== dryR || abs(dryR) > 100) ? dryR = 0;
+guardSign = -guardSign;
+guard = 0.00000000000000000001 * guardSign;
+wetL = left.tone(dryL + guard, bassCurrent, characterCurrent, clarityCurrent);
+wetR = right.tone(dryR + guard, bassCurrent, characterCurrent, clarityCurrent);
+
+// One gain for both channels preserves their relative level.
+dryEnergy += energySmooth * (0.5 * (dryL * dryL + dryR * dryR) - dryEnergy);
+wetEnergy += energySmooth * (0.5 * (wetL * wetL + wetR * wetR) - wetEnergy);
+matchTarget = 1;
+(dryEnergy > 0.000000000001 && wetEnergy > 0.000000000001) ? (
+    // rjdsp-eel: ignore EEL401 -- wetEnergy is guarded strictly above 0.000000000001.
+    matchTarget = sqrt(max(0.25, min(4, dryEnergy / wetEnergy)));
+);
+matchGain += matchSmooth * (matchTarget - matchGain);
+outL = outputCurrent * (wetL * matchGain * (1 - bypassCurrent) + dryL * bypassCurrent);
+outR = outputCurrent * (wetR * matchGain * (1 - bypassCurrent) + dryR * bypassCurrent);
+// Emergency sample ceiling, not a true-peak limiter. Keep the default -6 dB trim.
+spl0 = max(-1, min(1, outL));
+spl1 = max(-1, min(1, outR));

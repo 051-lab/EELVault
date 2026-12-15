@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 import re
@@ -209,7 +210,7 @@ def test_x2buss_s10_caches_dynamics_basis_terms() -> None:
 
 
 def test_frozen_v1_1_0_release_matches_the_builder() -> None:
-    """Catch a frozen release that is missing files or differs from its sources."""
+    """Verify the frozen release predates only the no-op LiveProg slider hook."""
     with tempfile.TemporaryDirectory() as td:
         output = Path(td) / "bundle.zip"
         proc = subprocess.run(
@@ -222,7 +223,23 @@ def test_frozen_v1_1_0_release_matches_the_builder() -> None:
         with zipfile.ZipFile(output) as archive:
             expected = {name: archive.read(name) for name in archive.namelist()}
         actual = {path.name: path.read_bytes() for path in FROZEN_RELEASE.iterdir() if path.is_file()}
-        assert actual == expected
+        assert actual.keys() == expected.keys()
+        hook = (
+            b"@slider\r\n"
+            b"// Accept LiveProg host control writes. The existing sample code applies the values.\r\n"
+            b"0;\r\n\r\n"
+        )
+        for name, payload in expected.items():
+            if name.endswith(".eel"):
+                assert payload.count(hook) == 1
+                assert actual[name] == payload.replace(hook, b"", 1)
+            elif name != "SHA256SUMS":
+                assert actual[name] == payload
+        checksums = dict(reversed(line.split("  ", 1)) for line in actual["SHA256SUMS"].decode().splitlines())
+        assert checksums == {
+            name: hashlib.sha256(payload).hexdigest()
+            for name, payload in actual.items() if name != "SHA256SUMS"
+        }
 
 
 def test_canonical_chain_is_lint_and_native_compile_clean() -> None:

@@ -37,7 +37,12 @@ ERROR_CODES = {
     -1: "Syntax error at @init section",
     -2: "@sample section not found",
     -3: "Syntax error at @sample section",
+    -4: "Syntax error at @slider section",
+    -5: "Syntax error at @block section",
 }
+
+
+COMPILE_SECTION = {-1: "init", -3: "sample", -4: "slider", -5: "block"}
 
 
 @dataclass
@@ -53,15 +58,8 @@ class NativeCheckResult:
 
     @property
     def section_of_failure(self) -> str:
-        if self.return_code == -1:
-            return "@init"
-        if self.return_code == -3:
-            return "@sample"
-        if self.return_code == 0:
-            return "?"
-        if self.return_code == -2:
-            return "?"
-        return "@init/@sample"
+        section = COMPILE_SECTION.get(self.return_code)
+        return f"@{section}" if section else "?"
 
 
 def find_validator() -> Path | None:
@@ -123,8 +121,7 @@ def run_native(path: str | Path) -> NativeCheckResult:
 
     # Map NSEEL section-relative line numbers back to the original file.
     # The splitter feeds the compiler text starting right after the marker
-    # (init: after "@init", sample: after "@sample"), so the NSEEL line
-    # number counts lines from that point.
+    # so the NSEEL line number counts lines from that point.
     if not data.get("ok") and data.get("nseel_error"):
         err = data["nseel_error"]
         # NSEEL format: "<line>: <message>" or "<line>: ... <!> <pos> ..."
@@ -132,12 +129,13 @@ def run_native(path: str | Path) -> NativeCheckResult:
         if m:
             nseel_line = int(m.group(1))
             rc = data.get("return_code", -1)
-            marker = "@init" if rc == -1 else "@sample"
-            sect = data.get("sections", {}).get("init" if rc == -1 else "sample", {})
+            section = COMPILE_SECTION.get(rc, "")
+            marker = f"@{section}"
+            sect = data.get("sections", {}).get(section, {})
             char_start = sect.get("char_start", -1)
             if char_start >= 0:
                 # section body starts immediately after the marker text.
-                skip = 5 if rc == -1 else 7
+                skip = len(marker)
                 body_offset = char_start + skip
                 orig_line = _count_newlines_before(source, body_offset) + (nseel_line - 1)
                 diags.append(
@@ -169,6 +167,8 @@ def native_code_for_rc(rc: int) -> str:
         -1: "01",  # syntax error in @init
         -2: "02",  # missing @sample
         -3: "03",  # syntax error in @sample
+        -4: "04",  # syntax error in @slider
+        -5: "05",  # syntax error in @block
     }.get(rc, "99")
 
 

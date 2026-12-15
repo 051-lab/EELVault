@@ -1,30 +1,10 @@
 /*
  * eel_check.c — host-faithful native RJDSP EEL2 validator.
  *
- * This executable replicates, character-for-character, the LiveProg
- * validation path of the pinned JamesDSPManager engine:
- *
- *   repository : https://github.com/ThePBone/JamesDSPManager
- *   branch     : extensions
- *   commit     : 1b9f89dbd4b332a07724beb41d58bc2ffcb05395
- *   source     : Main/libjamesdsp/jni/jamesdsp/jdsp/Effects/liveprogWrapper.c
- *
- * The splitter discovers lifecycle markers at the start of logical lines,
- * ignoring `//` comments so marker-like documentation cannot delimit sections.
- * Leading whitespace and trailing line comments remain accepted, and the
- * helper preserves the host section slicing contract.
- * the load path is LiveProgLoadCode: @init compiled with
- * NSEEL_CODE_COMPILE_FLAG_COMMONFUNCS and executed once, @sample compiled
- * with default flags, srate/spl0/spl1 registered as host variables.
- *
- * Output is a single JSON document on stdout:
- * {
- *   "ok": bool,
- *   "return_code": int,          // 1 success; 0/-1/-2/-3 per checkErrorCode
- *   "error": "<checkErrorCode string>",
- *   "nseel_error": "<compiler message or null>",
- *   "sections": { "init": {"found": bool, "char_start": int}, "sample": {...} }
- * }
+ * This validator uses the vendored NSEEL compiler from JamesDSPManager
+ * 1b9f89dbd4b332a07724beb41d58bc2ffcb05395 and follows the current
+ * LiveProg order for @init, @slider, @block, and @sample. It emits
+ * JSON diagnostics or renders interleaved stereo PCM for signal tests.
  */
 
 #include <stdio.h>
@@ -41,38 +21,24 @@ static int eel_is_nan(float x) { return x != x; }
 static int eel_is_inf(float x) { return x == (float)1.0e30f || x == (float)-1.0e30f || x > (float)3.4e38f || x < (float)-3.4e38f; }
 static int eel_bad(float x) { return eel_is_nan(x) || eel_is_inf(x); }
 
-/* ---- exact port of LiveProgLoadCode (liveprogWrapper.c) ---------------- */
+enum LiveProgSection { INIT, SLIDER, BLOCK, SAMPLE, SECTION_COUNT };
+static const char *const section_names[] = { "@init", "@slider", "@block", "@sample" };
+static const int compile_errors[] = { -1, -4, -5, -3 };
+enum { RENDER_BLOCK_FRAMES = 64 };
+
 typedef struct {
-    int compileSucessfully;
-    NSEEL_CODEHANDLE codehandleInit;
-    NSEEL_CODEHANDLE codehandleProcess;
+    NSEEL_CODEHANDLE code[SECTION_COUNT];
     NSEEL_VMCTX vm;
-    float *vmFs;
+    float *samplesblock;
     float *input1;
     float *input2;
 } LiveProg;
 
-static int LiveProgLoadCode(LiveProg *pg, char *codeTextInit, char *codeTextProcess)
+static void free_program(LiveProg *pg)
 {
-    pg->compileSucessfully = 0;
-    compileContext *ctx = (compileContext*)pg->vm;
-    NSEEL_VM_freevars(pg->vm);
-    NSEEL_init_memRegion(pg->vm);
-    memset(ctx->ram_state, 0, sizeof(ctx->ram_state));
-    pg->vmFs = NSEEL_VM_regvar(pg->vm, "srate");
-    *pg->vmFs = 48000.0f; /* host fs; actual value irrelevant for syntax gate */
-    pg->input1 = NSEEL_VM_regvar(pg->vm, "spl0");
-    pg->input2 = NSEEL_VM_regvar(pg->vm, "spl1");
-    if (pg->codehandleInit) { NSEEL_code_free(pg->codehandleInit); pg->codehandleInit = 0; }
-    if (pg->codehandleProcess) { NSEEL_code_free(pg->codehandleProcess); pg->codehandleProcess = 0; }
-    ctx->functions_common = 0;
-    pg->codehandleInit = NSEEL_code_compile_ex(pg->vm, codeTextInit, 0, 1);
-    if (!pg->codehandleInit) { pg->compileSucessfully = 0; return -1; }
-    NSEEL_code_execute(pg->codehandleInit);
-    pg->codehandleProcess = NSEEL_code_compile(pg->vm, codeTextProcess, 0);
-    if (pg->codehandleInit && pg->codehandleProcess) { pg->compileSucessfully = 1; }
-    else { pg->compileSucessfully = 0; return -3; }
-    return 1;
+    for (int i = 0; i < SECTION_COUNT; ++i)
+        if (pg->code[i]) NSEEL_code_free(pg->code[i]);
+    if (pg->vm) NSEEL_VM_free(pg->vm);
 }
 
 static const char* checkErrorCode(int errCode)
@@ -82,6 +48,9 @@ static const char* checkErrorCode(int errCode)
     case -1: return "Syntax error at @init section";
     case -2: return "@sample section not found";
     case -3: return "Syntax error at @sample section";
+    case -4: return "Syntax error at @slider section";
+    case -5: return "Syntax error at @block section";
+    case -7: return "Could not allocate the validator program";
     default: return "No syntax errors detected";
     }
 }
@@ -116,45 +85,47 @@ static const char* find_marker(const char *code, const char *marker)
     return NULL;
 }
 
-/* ---- exact section loading contract with comment-aware discovery -------- */
-static int LiveProgStringParser(LiveProg *pg, char *eelCode)
+static int load_program(LiveProg *pg, const char *source, float sample_rate)
 {
-    long long strLen = (long long)strlen(eelCode);
-    const char *initSegment = find_marker(eelCode, "@init");
-    if (!initSegment) return 0;
-    else initSegment += 6;
-    const char *processSegment = find_marker(eelCode, "@sample");
-    if (!processSegment) return -2;
-    else processSegment += 8;
-    char *codeTextInit = (char*)malloc(strLen * sizeof(char));
-    char *codeTextProcess = (char*)malloc(strLen * sizeof(char));
-    memset(codeTextInit, 0, strLen * sizeof(char));
-    memset(codeTextProcess, 0, strLen * sizeof(char));
-    int errorMsg = 1;
-    if (initSegment && processSegment) {
-        if (initSegment < processSegment) {
-            long long cpyLen = processSegment - initSegment - 9;
-            if (cpyLen > 0) strncpy(codeTextInit, initSegment, cpyLen);
-            if (processSegment - eelCode < strLen) {
-                strcpy(codeTextProcess, processSegment);
-            }
-            errorMsg = LiveProgLoadCode(pg, codeTextInit, codeTextProcess);
-        } else {
-            strcpy(codeTextInit, initSegment);
-            long long cpyLen = initSegment - processSegment - 7;
-            if (cpyLen > 0) strncpy(codeTextProcess, processSegment, cpyLen);
-            errorMsg = LiveProgLoadCode(pg, codeTextInit, codeTextProcess);
-        }
+    const char *markers[SECTION_COUNT];
+    for (int i = 0; i < SECTION_COUNT; ++i)
+        markers[i] = find_marker(source, section_names[i]);
+    if (!markers[INIT]) return 0;
+    if (!markers[SAMPLE]) return -2;
+
+    pg->vm = NSEEL_VM_alloc();
+    if (!pg->vm) return -7;
+    NSEEL_init_memRegion(pg->vm);
+    float *rate = NSEEL_VM_regvar(pg->vm, "srate");
+    pg->samplesblock = NSEEL_VM_regvar(pg->vm, "samplesblock");
+    pg->input1 = NSEEL_VM_regvar(pg->vm, "spl0");
+    pg->input2 = NSEEL_VM_regvar(pg->vm, "spl1");
+    if (!rate || !pg->samplesblock || !pg->input1 || !pg->input2) return -7;
+    *rate = sample_rate;
+    *pg->samplesblock = RENDER_BLOCK_FRAMES;
+
+    for (int i = 0; i < SECTION_COUNT; ++i) {
+        if (!markers[i]) continue;
+        const char *start = markers[i] + strlen(section_names[i]);
+        const char *end = source + strlen(source);
+        for (int j = 0; j < SECTION_COUNT; ++j)
+            if (markers[j] && markers[j] > start && markers[j] < end) end = markers[j];
+        size_t length = (size_t)(end - start);
+        char *body = (char *)malloc(length + 1);
+        if (!body) return -7;
+        memcpy(body, start, length);
+        body[length] = '\0';
+        pg->code[i] = i == INIT
+            ? NSEEL_code_compile_ex(pg->vm, body, 0, 1)
+            : NSEEL_code_compile(pg->vm, body, 0);
+        free(body);
+        if (!pg->code[i]) return compile_errors[i];
     }
-    free(codeTextInit);
-    free(codeTextProcess);
-    return errorMsg;
+    NSEEL_code_execute(pg->code[INIT]);
+    if (pg->code[SLIDER]) NSEEL_code_execute(pg->code[SLIDER]);
+    return 1;
 }
 
-/* render mode: compile the script, execute @init once, then run @sample
- * over an interleaved float32 stereo PCM file (host-exact LiveProgProcess
- * semantics, including NaN/Inf -> 0 sanitization).
- */
 static int render_file(const char *eelPath, float sr, const char *inPath, const char *outPath)
 {
     FILE *f = fopen(eelPath, "rb");
@@ -172,37 +143,33 @@ static int render_file(const char *eelPath, float sr, const char *inPath, const 
 
     LiveProg pg;
     memset(&pg, 0, sizeof(pg));
-    pg.vm = NSEEL_VM_alloc();
-    /* LiveProgLoadCode sets srate from jdsp->fs before compiling */
-    /* (we override after via LiveProgStringParser which sets *vmFs = fs) */
-
-    /* register srate with the requested value BEFORE compile so @init sees it */
-    /* (mirrors LiveProgConstructor ordering; LoadCode re-registers too) */
-    pg.vmFs = NSEEL_VM_regvar(pg.vm, "srate");
-    *pg.vmFs = sr;
-    pg.input1 = NSEEL_VM_regvar(pg.vm, "spl0");
-    pg.input2 = NSEEL_VM_regvar(pg.vm, "spl1");
-
-    /* LiveProgStringParser -> LiveProgLoadCode re-registers srate with
-     * jdsp->fs; we emulate by setting it after compile succeeds. */
-    int ret = LiveProgStringParser(&pg, buf);
+    int ret = load_program(&pg, buf, sr);
     if (ret <= 0) {
         fprintf(stderr, "eel_check: compile failed rc=%d %s\n", ret, checkErrorCode(ret));
-        if (pg.codehandleInit) NSEEL_code_free(pg.codehandleInit);
-        if (pg.codehandleProcess) NSEEL_code_free(pg.codehandleProcess);
-        NSEEL_VM_free(pg.vm);
-        free(buf); free(inbuf);
+        free_program(&pg);
+        free(buf);
+        free(inbuf);
         return 1;
     }
-    *pg.vmFs = sr; /* srate = requested rate */
 
     FILE *fout = fopen(outPath, "wb");
-    if (!fout) { fprintf(stderr, "eel_check: cannot write %s\n", outPath); return 2; }
+    if (!fout) {
+        fprintf(stderr, "eel_check: cannot write %s\n", outPath);
+        free_program(&pg);
+        free(buf);
+        free(inbuf);
+        return 2;
+    }
     /* LiveProgProcess: per-sample, set spl0/spl1, execute, sanitize NaN/Inf */
     for (long i = 0; i < nframes; i++) {
+        if (i % RENDER_BLOCK_FRAMES == 0) {
+            const long remaining = nframes - i;
+            *pg.samplesblock = (float)(remaining < RENDER_BLOCK_FRAMES ? remaining : RENDER_BLOCK_FRAMES);
+            if (pg.code[BLOCK]) NSEEL_code_execute(pg.code[BLOCK]);
+        }
         *pg.input1 = inbuf[i*2 + 0];
         *pg.input2 = inbuf[i*2 + 1];
-        NSEEL_code_execute(pg.codehandleProcess);
+        NSEEL_code_execute(pg.code[SAMPLE]);
         float o0 = *pg.input1, o1 = *pg.input2;
         if (eel_bad(o0)) o0 = 0.0f;
         if (eel_bad(o1)) o1 = 0.0f;
@@ -211,9 +178,7 @@ static int render_file(const char *eelPath, float sr, const char *inPath, const 
     }
     fclose(fout);
 
-    if (pg.codehandleInit) NSEEL_code_free(pg.codehandleInit);
-    if (pg.codehandleProcess) NSEEL_code_free(pg.codehandleProcess);
-    NSEEL_VM_free(pg.vm);
+    free_program(&pg);
     free(buf); free(inbuf);
     return 0;
 }
@@ -245,19 +210,10 @@ int main(int argc, char **argv)
     buf[rd] = '\0';
     fclose(f);
 
-    /* section positions for diagnostics (raw strstr, host-exact) */
-    const char *initPtr = find_marker(buf, "@init");
-    const char *samplePtr = find_marker(buf, "@sample");
-    long initPos = initPtr ? (long)(initPtr - buf) : -1;
-    long samplePos = samplePtr ? (long)(samplePtr - buf) : -1;
-
     LiveProg pg;
     memset(&pg, 0, sizeof(pg));
-    pg.vm = NSEEL_VM_alloc();
-
-    int ret = LiveProgStringParser(&pg, buf);
-
-    char *nseelErr = NSEEL_code_getcodeerror(pg.vm);
+    int ret = load_program(&pg, buf, 48000.0f);
+    char *nseelErr = pg.vm ? NSEEL_code_getcodeerror(pg.vm) : NULL;
 
     printf("{\n");
     printf("  \"ok\": %s,\n", (ret > 0) ? "true" : "false");
@@ -279,16 +235,16 @@ int main(int argc, char **argv)
         printf("  \"nseel_error\": null\n");
     }
     printf("  ,\"sections\": {\n");
-    printf("    \"init\": { \"found\": %s, \"char_start\": %ld },\n",
-           initPtr ? "true" : "false", initPos);
-    printf("    \"sample\": { \"found\": %s, \"char_start\": %ld }\n",
-           samplePtr ? "true" : "false", samplePos);
+    for (int i = 0; i < SECTION_COUNT; ++i) {
+        const char *marker = find_marker(buf, section_names[i]);
+        printf("    \"%s\": { \"found\": %s, \"char_start\": %ld }%s\n",
+               section_names[i] + 1, marker ? "true" : "false",
+               marker ? (long)(marker - buf) : -1L, i + 1 < SECTION_COUNT ? "," : "");
+    }
     printf("  }\n");
     printf("}\n");
 
-    if (pg.codehandleInit) NSEEL_code_free(pg.codehandleInit);
-    if (pg.codehandleProcess) NSEEL_code_free(pg.codehandleProcess);
-    NSEEL_VM_free(pg.vm);
+    free_program(&pg);
     free(buf);
     return (ret > 0) ? 0 : 1;
 }

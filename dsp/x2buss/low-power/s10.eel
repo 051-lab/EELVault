@@ -85,6 +85,10 @@ cachedThresh = cachedFader = -1;
 // ponytail: 32-sample control polling; shorten if sub-millisecond automation matters.
 controlCountdown = 0;
 
+@slider
+// Accept LiveProg host control writes. The existing sample code applies the values.
+0;
+
 @sample
 controlCountdown -= 1;
 controlCountdown <= 0 ? (

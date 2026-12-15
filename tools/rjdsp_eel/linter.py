@@ -261,7 +261,7 @@ def _check_unknown_sections(src: str, result: LintResult) -> None:
                 _add(result, "EEL106", "error",
                      f"Unknown lifecycle section: @{name} — not supported by the native engine",
                      line=i,
-                     suggestion="Only @init and @sample are recognized by the native splitter (liveprogWrapper.c). @slider/@block are NOT supported in this engine version (VERIFIED_NATIVE).")
+                     suggestion="Use @init, @slider, @block, or @sample.")
 
 
 def _check_leading_whitespace_markers(src: str, result: LintResult) -> None:

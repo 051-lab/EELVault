@@ -331,6 +331,10 @@ cSpace = spacePct; cDepth = depthPct; cWet = wetPct; cTone = tonePct;
 pdc = 0;
 0;
 
+@slider
+// Accept LiveProg host control writes. The existing sample code applies the values.
+0;
+
 @sample
 // LIVE PARAMETER BRIDGE — hosts whose VM never fires @slider. Read the
 // named parameter variables each sample and refresh targets only when a

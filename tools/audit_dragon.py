@@ -543,7 +543,7 @@ def check_source(source: str) -> list[bool]:
                      if re.search(rf"(?m)^{re.escape(name)}\s*$", source)]
     results.append(require(
         "native EEL2 sections present",
-        section_lines == ["@init", "@sample"], str(section_lines),
+        section_lines == ["@init", "@slider", "@sample"], str(section_lines),
     ))
 
     order_ok = (source.find("drive:") < source.find("@init")

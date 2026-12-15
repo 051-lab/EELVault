@@ -431,6 +431,10 @@ cMx = slider3;
 cOu = slider4;
 0;
 
+@slider
+// Accept LiveProg host control writes. The existing sample code applies the values.
+0;
+
 @sample
 
 // ============================================================

@@ -55,27 +55,33 @@
  "sections": {
   "lifecycle_markers": [
    "@init",
+   "@slider",
+   "@block",
    "@sample"
   ],
   "mandatory": [
    "@sample"
   ],
   "optional": [
-   "@init"
+   "@init",
+   "@slider",
+   "@block"
   ],
   "order": [
    "@init",
+   "@slider",
+   "@block",
    "@sample"
   ],
   "rules": {
-   "recognized_markers": "The liveprogWrapper.c splitter (LiveProgStringParser) recognizes ONLY @init and @sample via raw strstr(). @slider and @block are NOT handled by the native engine; any such marker text is absorbed into whichever recognized section contains it and is treated as EEL code.",
-   "marker_line_grammar": "Markers are found by raw substring search (strstr(\"@init\"), strstr(\"@sample\")). Leading whitespace is ACCEPTED (indented markers work: VERIFIED_NATIVE). Trailing whitespace and trailing // comments on the marker line are accepted (VERIFIED_NATIVE). Any executable text on the marker line becomes part of the section body.",
+   "recognized_markers": "Current shared-core LiveProg hosts recognize @init, @slider, @block, and @sample. Older two-section hosts require @init and @sample scripts.",
+   "marker_line_grammar": "Use a lifecycle marker at the beginning of its own line. The native validator permits indentation and trailing line comments.",
    "duplicate_behavior": "Duplicate @sample: the second occurrence lands inside the @sample body and fails with NSEEL 'syntax error: '@sampl'' (VERIFIED_NATIVE, rc=-3). The host does not treat duplicates as a defined multi-section feature.",
    "unknown_section_behavior": "An unknown @marker between @init and @sample is compiled as part of the @init body and fails with NSEEL 'syntax error: '@<name>'' (VERIFIED_NATIVE, rc=-1). The splitter does not terminate or resume on unknown markers.",
    "empty_sections": "Empty @init (no body before @sample) fails rc=-1. Empty @sample body fails rc=-3 (VERIFIED_NATIVE).",
    "shared_function_visibility": "Functions defined inside @init are visible from @sample (VERIFIED_NATIVE). Functions defined BEFORE the first lifecycle marker are NOT part of any section and fail with 'function' undefined in @sample (VERIFIED_NATIVE).",
-   "compile_flags": "@init compiled with NSEEL_code_compile_ex(vm, code, 0, 1) (NSEEL_CODE_COMPILE_FLAG_COMMONFUNCS) then executed once; @sample compiled with NSEEL_code_compile(vm, code, 0).",
-   "host_variables": "srate, spl0, spl1 registered via NSEEL_VM_regvar (source: liveprogWrapper.c LiveProgConstructor/LiveProgLoadCode)."
+   "compile_flags": "Compile @init with common-function support and compile the other sections with default flags. Run @init then @slider when loading and @block before each block of @sample callbacks.",
+   "host_variables": "The native validator registers srate, samplesblock, spl0, and spl1."
   }
  },
  "metadata": {
